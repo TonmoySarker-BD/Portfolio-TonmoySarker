@@ -14,7 +14,7 @@ export function Navbar() {
     };
     
     // Throttled scroll listener
-    let timeoutId: NodeJS.Timeout;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     const throttledScroll = () => {
       if (timeoutId) return;
       timeoutId = setTimeout(() => {

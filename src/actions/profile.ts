@@ -12,7 +12,7 @@ export async function getProfile() {
     const data = await db.select().from(profile).limit(1)
     return { success: true, data: data[0] || null }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -34,6 +34,6 @@ export async function updateProfile(formData: unknown) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }

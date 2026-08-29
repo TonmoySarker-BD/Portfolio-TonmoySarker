@@ -12,7 +12,7 @@ export async function getProjects() {
     const data = await db.select().from(projects).orderBy(asc(projects.sortOrder))
     return { success: true, data }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -21,7 +21,7 @@ export async function getProject(id: string) {
     const data = await db.select().from(projects).where(eq(projects.id, id))
     return { success: true, data: data[0] || null }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -30,7 +30,7 @@ export async function getProjectBySlug(slug: string) {
     const data = await db.select().from(projects).where(eq(projects.slug, slug))
     return { success: true, data: data[0] || null }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -39,7 +39,7 @@ export async function getFeaturedProjects() {
     const data = await db.select().from(projects).where(eq(projects.featured, true)).orderBy(asc(projects.sortOrder))
     return { success: true, data }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -55,7 +55,7 @@ export async function createProject(formData: unknown) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -71,7 +71,7 @@ export async function updateProject(id: string, formData: unknown) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -86,6 +86,6 @@ export async function deleteProject(id: string) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }

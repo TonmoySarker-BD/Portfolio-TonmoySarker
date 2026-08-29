@@ -20,7 +20,7 @@ export default function ProfilePage() {
     // setLoading(false);
   }, [reset]);
 
-  const onSubmit = async (data: import("@/types").Profile) => {
+  const onSubmit = async (data: Record<string, unknown>) => {
     try {
       // await updateProfile(data);
       void data;

@@ -12,7 +12,7 @@ export async function getSkills() {
     const data = await db.select().from(skills).orderBy(asc(skills.sortOrder))
     return { success: true, data }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -29,7 +29,7 @@ export async function getSkillsByCategory() {
     
     return { success: true, data: grouped }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -45,7 +45,7 @@ export async function createSkill(formData: unknown) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -61,7 +61,7 @@ export async function updateSkill(id: string, formData: unknown) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -76,7 +76,7 @@ export async function deleteSkill(id: string) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -95,6 +95,6 @@ export async function reorderSkills(items: { id: string, sortOrder: number }[]) 
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }

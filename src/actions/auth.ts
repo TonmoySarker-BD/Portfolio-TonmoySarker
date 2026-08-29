@@ -15,7 +15,7 @@ export async function loginWithCredentials(formData: unknown) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -24,8 +24,8 @@ export async function loginWithGitHub() {
     await signIn('github', { redirectTo: '/dashboard' })
     return { success: true }
   } catch (error) {
-    if (error.name === 'RedirectError') throw error
-    return { success: false, error: error.message }
+    if (error instanceof Error && error.name === 'RedirectError') throw error
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -34,7 +34,7 @@ export async function logout() {
     await signOut({ redirectTo: '/' })
     return { success: true }
   } catch (error) {
-    if (error.name === 'RedirectError') throw error
-    return { success: false, error: error.message }
+    if (error instanceof Error && error.name === 'RedirectError') throw error
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }

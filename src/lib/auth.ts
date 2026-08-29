@@ -56,7 +56,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        (token as Record<string, unknown>).role = (user as Record<string, unknown>).role;
+        (token as Record<string, unknown>).role = (user as unknown as Record<string, unknown>).role;
         token.id = user.id;
       }
       return token;
@@ -64,7 +64,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (session.user && token.sub) {
         session.user.id = token.sub;
-        (session.user as Record<string, unknown>).role = (token as Record<string, unknown>).role;
+        (session.user as unknown as Record<string, unknown>).role = (token as Record<string, unknown>).role;
       }
       return session;
     },

@@ -2,7 +2,7 @@
 
 import { db } from '@/db'
 import { contactMessages } from '@/db/schema'
-import { eq, _desc, count } from 'drizzle-orm'
+import { eq, count, desc } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { contactMessageSchema } from '@/lib/validations'
@@ -13,10 +13,10 @@ export async function getMessages() {
     const session = await auth()
     if (!session) throw new Error('Unauthorized')
 
-    const data = await db.select().from(contactMessages).orderBy(_desc(contactMessages.createdAt))
+    const data = await db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt))
     return { success: true, data }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -28,7 +28,7 @@ export async function getUnreadCount() {
     const result = await db.select({ count: count() }).from(contactMessages).where(eq(contactMessages.isRead, false))
     return { success: true, data: result[0].count }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -47,7 +47,7 @@ export async function sendMessage(formData: unknown) {
     
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -60,7 +60,7 @@ export async function markAsRead(id: string) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -73,7 +73,7 @@ export async function markAsUnread(id: string) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -86,6 +86,6 @@ export async function deleteMessage(id: string) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }

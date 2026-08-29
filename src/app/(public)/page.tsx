@@ -46,8 +46,8 @@ export default async function HomePage() {
           
           {featuredProjects && featuredProjects.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {featuredProjects.map((project: Record<string, unknown>) => (
-                <ProjectCard key={project.id} project={project} />
+              {featuredProjects.map((project) => (
+                <ProjectCard key={project.id} project={{...project, techStack: (project.techStack || []) as string[]}} />
               ))}
             </div>
           ) : (

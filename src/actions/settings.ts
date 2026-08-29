@@ -16,7 +16,7 @@ export async function getSettings() {
     
     return { success: true, data: settings }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -25,7 +25,7 @@ export async function getSetting(key: string) {
     const data = await db.select().from(siteSettings).where(eq(siteSettings.key, key))
     return { success: true, data: data[0]?.value || null }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -46,6 +46,6 @@ export async function updateSetting(key: string, value: string) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }

@@ -62,7 +62,7 @@ export default function FileUpload({
       const data = await res.json();
       onUploadComplete(data.url);
     } catch (err) {
-      setError(err.message || 'Something went wrong during upload.');
+      setError(err instanceof Error ? err.message : 'Something went wrong during upload.');
       setPreview(null); // Clear preview on error
     } finally {
       setIsUploading(false);

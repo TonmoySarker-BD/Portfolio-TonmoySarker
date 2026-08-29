@@ -13,7 +13,7 @@ export async function getPhotos() {
     const data = await db.select().from(photos).orderBy(asc(photos.sortOrder))
     return { success: true, data }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -22,7 +22,7 @@ export async function getPhotoBySlug(slug: string) {
     const data = await db.select().from(photos).where(eq(photos.slug, slug))
     return { success: true, data: data[0] || null }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -33,7 +33,7 @@ export async function getFeaturedPhotos(limit?: number) {
       : await db.select().from(photos).where(eq(photos.featured, true)).orderBy(asc(photos.sortOrder))
     return { success: true, data }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -49,7 +49,7 @@ export async function createPhoto(formData: unknown) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -65,7 +65,7 @@ export async function updatePhoto(id: string, formData: unknown) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -87,7 +87,7 @@ export async function deletePhoto(id: string) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }
 
@@ -102,6 +102,6 @@ export async function setPhotoFeatured(id: string, featured: boolean) {
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
   }
 }

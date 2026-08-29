@@ -1,6 +1,7 @@
 import { getExperiences } from "@/actions/experience";
 import { SectionHeading } from "./section-heading";
 import Image from "next/image";
+import type { Experience } from "@/types";
 
 export async function Timeline() {
   const res = await getExperiences();
@@ -20,7 +21,7 @@ export async function Timeline() {
           <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-0.5 bg-border transform md:-translate-x-1/2" />
           
           <div className="space-y-12">
-            {experiences.map((exp: Record<string, unknown>, index: number) => {
+            {experiences.map((exp: Experience, index: number) => {
               const isEven = index % 2 === 0;
               
               return (
@@ -29,7 +30,7 @@ export async function Timeline() {
                   {/* Timeline dot/logo */}
                   <div className="absolute left-4 md:left-1/2 w-10 h-10 rounded-full border-4 border-background bg-primary transform -translate-x-1/2 flex items-center justify-center overflow-hidden z-10 shadow-sm mt-1">
                     {exp.logoUrl ? (
-                      <Image src={exp.logoUrl} alt={exp.company} fill className="object-cover" />
+                      <Image src={exp.logoUrl as string} alt={exp.company} fill className="object-cover" />
                     ) : (
                       <div className="w-2.5 h-2.5 bg-primary-foreground rounded-full" />
                     )}

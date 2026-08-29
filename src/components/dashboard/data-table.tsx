@@ -41,8 +41,8 @@ export default function DataTable<T extends Record<string, unknown>>({
   const sortedData = useMemo(() => {
     if (!sortConfig) return filteredData;
     return [...filteredData].sort((a, b) => {
-      const aVal = a[sortConfig.key];
-      const bVal = b[sortConfig.key];
+      const aVal = String(a[sortConfig.key] ?? '');
+      const bVal = String(b[sortConfig.key] ?? '');
       if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
       if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
       return 0;
