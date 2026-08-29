@@ -1,26 +1,231 @@
 @import "tailwindcss";
 
+/* ============================================
+   CENTRAL COLOR & THEME SYSTEM
+   ============================================
+   Edit ONLY this section to change the entire
+   site's color palette and theme.
+   
+   COLOR GUIDE:
+   - Change brand hue (250) to any value 0-360
+     0=red, 30=orange, 60=yellow, 120=green,
+     180=cyan, 210=sky, 250=blue, 280=purple, 340=pink
+   ============================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* --- Brand Colors --- */
+  --brand-50:  oklch(0.97 0.01 250);
+  --brand-100: oklch(0.94 0.03 250);
+  --brand-200: oklch(0.88 0.06 250);
+  --brand-300: oklch(0.79 0.10 250);
+  --brand-400: oklch(0.68 0.15 250);
+  --brand-500: oklch(0.56 0.18 250);   /* Primary brand */
+  --brand-600: oklch(0.47 0.18 250);
+  --brand-700: oklch(0.40 0.16 250);
+  --brand-800: oklch(0.33 0.13 250);
+  --brand-900: oklch(0.27 0.10 250);
+  --brand-950: oklch(0.20 0.08 250);
+
+  /* --- Neutral Colors --- */
+  --neutral-50:  oklch(0.98 0 0);
+  --neutral-100: oklch(0.96 0 0);
+  --neutral-200: oklch(0.92 0 0);
+  --neutral-300: oklch(0.87 0 0);
+  --neutral-400: oklch(0.71 0 0);
+  --neutral-500: oklch(0.55 0 0);
+  --neutral-600: oklch(0.44 0 0);
+  --neutral-700: oklch(0.37 0 0);
+  --neutral-800: oklch(0.27 0 0);
+  --neutral-900: oklch(0.18 0 0);
+  --neutral-950: oklch(0.10 0 0);
+
+  /* --- Semantic Colors (shadcn/ui compatible) --- */
+  --background:           oklch(1 0 0);
+  --foreground:           var(--neutral-950);
+  --card:                 oklch(1 0 0);
+  --card-foreground:      var(--neutral-950);
+  --popover:              oklch(1 0 0);
+  --popover-foreground:   var(--neutral-950);
+  --primary:              var(--brand-500);
+  --primary-foreground:   oklch(1 0 0);
+  --secondary:            var(--neutral-100);
+  --secondary-foreground: var(--neutral-900);
+  --muted:                var(--neutral-100);
+  --muted-foreground:     var(--neutral-500);
+  --accent:               var(--neutral-100);
+  --accent-foreground:    var(--neutral-900);
+  --destructive:          oklch(0.55 0.22 29);
+  --destructive-foreground: oklch(1 0 0);
+  --border:               var(--neutral-200);
+  --input:                var(--neutral-200);
+  --ring:                 var(--brand-500);
+  --chart-1:              var(--brand-500);
+  --chart-2:              oklch(0.60 0.15 160);
+  --chart-3:              oklch(0.55 0.18 30);
+  --chart-4:              oklch(0.65 0.15 310);
+  --chart-5:              oklch(0.60 0.12 60);
+
+  /* --- Dashboard Sidebar --- */
+  --sidebar-background:   var(--neutral-50);
+  --sidebar-foreground:   var(--neutral-700);
+  --sidebar-primary:      var(--brand-500);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent:       var(--neutral-100);
+  --sidebar-accent-foreground: var(--neutral-900);
+  --sidebar-border:       var(--neutral-200);
+  --sidebar-ring:         var(--brand-500);
+
+  /* --- Typography --- */
+  --font-sans:  'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:  'JetBrains Mono', ui-monospace, monospace;
+
+  /* --- Border Radius --- */
+  --radius: 0.625rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
 }
 
+/* Register with Tailwind v4 @theme */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar-background: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ============================================
+   BASE STYLES
+   ============================================ */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ============================================
+   CUSTOM ANIMATIONS (CSS only, no Framer Motion)
+   ============================================ */
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out forwards;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s ease-out forwards;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.5s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.3s ease-out forwards;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+/* Staggered animation delays for lists */
+.animate-delay-100 { animation-delay: 100ms; }
+.animate-delay-200 { animation-delay: 200ms; }
+.animate-delay-300 { animation-delay: 300ms; }
+.animate-delay-400 { animation-delay: 400ms; }
+.animate-delay-500 { animation-delay: 500ms; }
+
+/* Scroll-triggered animation (intersection observer) */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.animate-on-scroll.visible {
+  opacity: 1;
+  transform: translateY(0);
 }

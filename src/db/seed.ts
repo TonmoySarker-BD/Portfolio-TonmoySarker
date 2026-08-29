@@ -1,0 +1,138 @@
+import { neon } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/neon-http';
+import * as schema from './schema';
+import bcrypt from 'bcryptjs';
+
+// Load env
+import 'dotenv/config'; // or use process.env directly if running with tsx
+
+const sql = neon(process.env.DATABASE_URL!);
+const db = drizzle(sql, { schema });
+
+async function seed() {
+  console.log('🌱 Seeding database...');
+
+  // 1. Create admin user
+  const passwordHash = await bcrypt.hash('admin123', 12); // Change this!
+  const [adminUser] = await db.insert(schema.users).values({
+    name: 'Tonmoy Sarker',
+    email: 'admin@tonmoysarker.com', // Change to your real email
+    passwordHash,
+    role: 'admin',
+    emailVerified: new Date(),
+  }).onConflictDoNothing().returning();
+  console.log('✅ Admin user created');
+
+  // 2. Seed profile
+  await db.insert(schema.profile).values({
+    name: 'Tonmoy Sarker',
+    title: 'Software Programmer at Cansoft Technology',
+    bio: 'Passionate Full Stack Developer with expertise in building modern web applications. I specialize in React, Next.js, Node.js, and PostgreSQL, crafting scalable and performant solutions. Currently working at Cansoft Technology, I bring ideas to life through clean code and thoughtful design.',
+    location: 'Bogura, Rajshahi, Bangladesh',
+    email: 'contact@tonmoysarker.com',
+    githubUrl: 'https://github.com/TonmoySarker-BD',
+    linkedinUrl: 'https://linkedin.com/in/tonmoysarkerbd',
+    twitterUrl: 'https://twitter.com/tonmoysarkerbd',
+    facebookUrl: 'https://facebook.com/tonmoysarkerbd',
+    websiteUrl: 'https://tonmoysarker.com',
+  }).onConflictDoNothing();
+  console.log('✅ Profile seeded');
+
+  // 3. Seed skills
+  const skillsData = [
+    // Frontend
+    { name: 'React', icon: 'react', category: 'Frontend', proficiency: 90, sortOrder: 1 },
+    { name: 'Next.js', icon: 'nextjs', category: 'Frontend', proficiency: 85, sortOrder: 2 },
+    { name: 'TypeScript', icon: 'typescript', category: 'Frontend', proficiency: 85, sortOrder: 3 },
+    { name: 'Tailwind CSS', icon: 'tailwindcss', category: 'Frontend', proficiency: 90, sortOrder: 4 },
+    { name: 'HTML/CSS', icon: 'html', category: 'Frontend', proficiency: 95, sortOrder: 5 },
+    // Backend
+    { name: 'Node.js', icon: 'nodejs', category: 'Backend', proficiency: 88, sortOrder: 1 },
+    { name: 'Express.js', icon: 'express', category: 'Backend', proficiency: 85, sortOrder: 2 },
+    { name: 'Nest.js', icon: 'nestjs', category: 'Backend', proficiency: 75, sortOrder: 3 },
+    { name: 'REST API', icon: 'api', category: 'Backend', proficiency: 90, sortOrder: 4 },
+    // Database
+    { name: 'PostgreSQL', icon: 'postgresql', category: 'Database', proficiency: 82, sortOrder: 1 },
+    { name: 'MongoDB', icon: 'mongodb', category: 'Database', proficiency: 85, sortOrder: 2 },
+    { name: 'Mongoose', icon: 'mongoose', category: 'Database', proficiency: 83, sortOrder: 3 },
+    { name: 'Firebase', icon: 'firebase', category: 'Database', proficiency: 78, sortOrder: 4 },
+    // Tools
+    { name: 'Git', icon: 'git', category: 'Tools', proficiency: 88, sortOrder: 1 },
+    { name: 'Docker', icon: 'docker', category: 'Tools', proficiency: 70, sortOrder: 2 },
+    { name: 'VS Code', icon: 'vscode', category: 'Tools', proficiency: 95, sortOrder: 3 },
+    { name: 'Linux', icon: 'linux', category: 'Tools', proficiency: 75, sortOrder: 4 },
+  ];
+  await db.insert(schema.skills).values(skillsData).onConflictDoNothing();
+  console.log('✅ Skills seeded');
+
+  // 4. Seed experience
+  await db.insert(schema.experiences).values([
+    {
+      company: 'Cansoft Technology',
+      role: 'Software Programmer',
+      description: 'Developing and maintaining web applications using React, Next.js, Node.js, and PostgreSQL. Building scalable solutions and implementing modern development practices.',
+      startDate: '2024-01',
+      isCurrent: true,
+      sortOrder: 1,
+    },
+    {
+      company: 'Freelance',
+      role: 'Full Stack Developer',
+      description: 'Built custom web applications for clients using the MERN stack. Delivered 20+ projects including e-commerce platforms, portfolio websites, and management systems.',
+      startDate: '2022-01',
+      endDate: '2023-12',
+      isCurrent: false,
+      sortOrder: 2,
+    },
+  ]).onConflictDoNothing();
+  console.log('✅ Experience seeded');
+
+  // 5. Seed education
+  await db.insert(schema.education).values([
+    {
+      institution: 'Bogura Polytechnic Institute',
+      degree: 'Diploma in Engineering',
+      field: 'Computer Science & Technology',
+      startDate: '2019',
+      endDate: '2023',
+      description: 'Studied computer science fundamentals, programming, database management, and web development.',
+    },
+  ]).onConflictDoNothing();
+  console.log('✅ Education seeded');
+
+  // 6. Seed sample projects
+  await db.insert(schema.projects).values([
+    {
+      title: 'Portfolio Website',
+      slug: 'portfolio-website',
+      description: 'My personal portfolio website built with Next.js 16, NeonDB, and Tailwind CSS with a full CMS dashboard.',
+      longDescription: 'A dynamic portfolio with CMS-style admin dashboard. Features include project management, photo gallery with SEO, resume version management, contact form with email notifications, and full authentication.',
+      techStack: JSON.stringify(['Next.js', 'TypeScript', 'PostgreSQL', 'Tailwind CSS', 'Drizzle ORM']),
+      featured: true,
+      liveUrl: 'https://tonmoysarker.com',
+      githubUrl: 'https://github.com/TonmoySarker-BD/Portfolio-TonmoySarker.com',
+      sortOrder: 1,
+    },
+  ]).onConflictDoNothing();
+  console.log('✅ Projects seeded');
+
+  // 7. Seed site settings
+  const settingsData = [
+    { key: 'siteTitle', value: 'Tonmoy Sarker | Software Programmer' },
+    { key: 'siteDescription', value: 'Professional portfolio of Tonmoy Sarker - Software Programmer at Cansoft Technology specializing in React, Next.js, Node.js, and PostgreSQL.' },
+    { key: 'googleAnalyticsId', value: '' },
+    { key: 'googleSearchConsoleId', value: '' },
+  ];
+  for (const setting of settingsData) {
+    await db.insert(schema.siteSettings).values(setting).onConflictDoNothing();
+  }
+  console.log('✅ Settings seeded');
+
+  console.log('🎉 Database seeded successfully!');
+  process.exit(0);
+}
+
+seed().catch((err) => {
+  console.error('❌ Seed failed:', err);
+  process.exit(1);
+});

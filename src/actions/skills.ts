@@ -1,0 +1,100 @@
+'use server'
+
+import { db } from '@/db'
+import { skills } from '@/db/schema'
+import { eq, asc } from 'drizzle-orm'
+import { revalidatePath } from 'next/cache'
+import { auth } from '@/lib/auth'
+import { skillSchema } from '@/lib/validations'
+
+export async function getSkills() {
+  try {
+    const data = await db.select().from(skills).orderBy(asc(skills.sortOrder))
+    return { success: true, data }
+  } catch (error: any) {
+    return { success: false, error: error.message }
+  }
+}
+
+export async function getSkillsByCategory() {
+  try {
+    const data = await db.select().from(skills).orderBy(asc(skills.sortOrder))
+    
+    const grouped = data.reduce((acc, skill) => {
+      const category = skill.category as string
+      if (!acc[category]) acc[category] = []
+      acc[category].push(skill)
+      return acc
+    }, {} as Record<string, typeof data>)
+    
+    return { success: true, data: grouped }
+  } catch (error: any) {
+    return { success: false, error: error.message }
+  }
+}
+
+export async function createSkill(formData: unknown) {
+  try {
+    const session = await auth()
+    if (!session) throw new Error('Unauthorized')
+
+    const validatedData = skillSchema.parse(formData)
+    await db.insert(skills).values(validatedData)
+    
+    revalidatePath('/')
+    revalidatePath('/dashboard')
+    return { success: true }
+  } catch (error: any) {
+    return { success: false, error: error.message }
+  }
+}
+
+export async function updateSkill(id: string, formData: unknown) {
+  try {
+    const session = await auth()
+    if (!session) throw new Error('Unauthorized')
+
+    const validatedData = skillSchema.parse(formData)
+    await db.update(skills).set(validatedData).where(eq(skills.id, id))
+    
+    revalidatePath('/')
+    revalidatePath('/dashboard')
+    return { success: true }
+  } catch (error: any) {
+    return { success: false, error: error.message }
+  }
+}
+
+export async function deleteSkill(id: string) {
+  try {
+    const session = await auth()
+    if (!session) throw new Error('Unauthorized')
+
+    await db.delete(skills).where(eq(skills.id, id))
+    
+    revalidatePath('/')
+    revalidatePath('/dashboard')
+    return { success: true }
+  } catch (error: any) {
+    return { success: false, error: error.message }
+  }
+}
+
+export async function reorderSkills(items: { id: string, sortOrder: number }[]) {
+  try {
+    const session = await auth()
+    if (!session) throw new Error('Unauthorized')
+
+    await db.transaction(async (tx) => {
+      for (const item of items) {
+        await tx.update(skills).set({ sortOrder: item.sortOrder }).where(eq(skills.id, item.id))
+      }
+    })
+    
+    revalidatePath('/')
+    revalidatePath('/dashboard')
+    return { success: true }
+  } catch (error: any) {
+    return { success: false, error: error.message }
+  }
+}
