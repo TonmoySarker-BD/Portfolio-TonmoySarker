@@ -74,7 +74,8 @@ export const projects = pgTable('projects', {
   thumbnailUrl: text('thumbnailUrl'),
   liveUrl: text('liveUrl'),
   githubUrl: text('githubUrl'),
-  techStack: json('techStack').default('[]' as any),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  techStack: json('techStack').default([] as unknown as any),
   featured: boolean('featured').default(false),
   sortOrder: integer('sortOrder').default(0),
   createdAt: timestamp('createdAt', { mode: 'date' }).defaultNow(),
@@ -122,7 +123,8 @@ export const photos = pgTable('photos', {
   imageUrl: text('imageUrl').notNull(),
   width: integer('width'),
   height: integer('height'),
-  tags: json('tags').default('[]' as any),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  tags: json('tags').default([] as unknown as any),
   featured: boolean('featured').default(false),
   sortOrder: integer('sortOrder').default(0),
   createdAt: timestamp('createdAt', { mode: 'date' }).defaultNow(),

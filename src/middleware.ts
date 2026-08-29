@@ -5,7 +5,7 @@ export default auth((req) => {
   const isLoggedIn = !!req.auth;
   const isOnDashboard = req.nextUrl.pathname.startsWith('/dashboard');
   const isOnLogin = req.nextUrl.pathname === '/login';
-  const isOnVerify = req.nextUrl.pathname === '/verify';
+  // // const isOnVerify = req.nextUrl.pathname === '/verify';
 
   if (isOnDashboard && !isLoggedIn) {
     return NextResponse.redirect(new URL('/login', req.url));

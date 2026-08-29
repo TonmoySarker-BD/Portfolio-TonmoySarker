@@ -11,7 +11,7 @@ export async function getProfile() {
   try {
     const data = await db.select().from(profile).limit(1)
     return { success: true, data: data[0] || null }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -33,7 +33,7 @@ export async function updateProfile(formData: unknown) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }

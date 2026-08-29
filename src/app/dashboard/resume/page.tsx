@@ -12,7 +12,7 @@ export default function ResumePage() {
     // getResumeVersions().then(setVersions);
   }, []);
 
-  const handleSetUser = async (id: string) => {
+  const handleSetUser = async (_id: string) => {
     toast.success("Active resume updated");
   };
 
@@ -65,7 +65,7 @@ export default function ResumePage() {
                     <span className="text-muted-foreground">Inactive</span>
                   )}
                 </td>
-                <td className="px-6 py-4">{new Date(v.uploadedAt || Date.now()).toLocaleDateString()}</td>
+                <td className="px-6 py-4">{v.uploadedAt ? new Date(v.uploadedAt).toLocaleDateString() : 'N/A'}</td>
                 <td className="px-6 py-4 flex gap-2">
                   {!v.isActive && (
                     <button onClick={() => handleSetUser(v.id)} className="text-blue-500 hover:underline text-xs font-medium">Set Active</button>

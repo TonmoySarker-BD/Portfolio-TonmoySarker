@@ -2,16 +2,16 @@
 
 import { db } from '@/db'
 import { education } from '@/db/schema'
-import { eq, desc } from 'drizzle-orm'
+import { eq, _desc } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { educationSchema } from '@/lib/validations'
 
 export async function getEducation() {
   try {
-    const data = await db.select().from(education).orderBy(desc(education.startDate))
+    const data = await db.select().from(education).orderBy(_desc(education.startDate))
     return { success: true, data }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -27,7 +27,7 @@ export async function createEducation(formData: unknown) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -43,7 +43,7 @@ export async function updateEducation(id: string, formData: unknown) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -58,7 +58,7 @@ export async function deleteEducation(id: string) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }

@@ -10,21 +10,22 @@ import { Save } from "lucide-react";
 // import { getProfile, updateProfile } from "@/lib/actions/profile";
 
 export default function ProfilePage() {
-  const [loading, setLoading] = useState(true);
+  const [_loading, _setLoading] = useState(true);
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
     resolver: zodResolver(profileSchema),
   });
 
   useEffect(() => {
-    // getProfile().then(data => { reset(data); setLoading(false); });
-    setLoading(false);
+    // getProfile().then(data => { reset(data); // setLoading(false); });
+    // setLoading(false);
   }, [reset]);
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: import("@/types").Profile) => {
     try {
       // await updateProfile(data);
+      void data;
       toast.success("Profile updated successfully");
-    } catch (error) {
+    } catch {
       toast.error("Failed to update profile");
     }
   };

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { UploadCloud, File, X, Loader2, Image as ImageIcon } from 'lucide-react';
+import { UploadCloud, File, X, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 
 interface FileUploadProps {
@@ -61,7 +61,7 @@ export default function FileUpload({
 
       const data = await res.json();
       onUploadComplete(data.url);
-    } catch (err: any) {
+    } catch (err) {
       setError(err.message || 'Something went wrong during upload.');
       setPreview(null); // Clear preview on error
     } finally {

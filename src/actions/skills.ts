@@ -11,7 +11,7 @@ export async function getSkills() {
   try {
     const data = await db.select().from(skills).orderBy(asc(skills.sortOrder))
     return { success: true, data }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -28,7 +28,7 @@ export async function getSkillsByCategory() {
     }, {} as Record<string, typeof data>)
     
     return { success: true, data: grouped }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -44,7 +44,7 @@ export async function createSkill(formData: unknown) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -60,7 +60,7 @@ export async function updateSkill(id: string, formData: unknown) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -75,7 +75,7 @@ export async function deleteSkill(id: string) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -94,7 +94,7 @@ export async function reorderSkills(items: { id: string, sortOrder: number }[]) 
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }

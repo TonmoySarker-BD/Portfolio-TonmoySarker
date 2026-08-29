@@ -15,7 +15,7 @@ export async function getSettings() {
     }, {} as Record<string, string | null>)
     
     return { success: true, data: settings }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -24,7 +24,7 @@ export async function getSetting(key: string) {
   try {
     const data = await db.select().from(siteSettings).where(eq(siteSettings.key, key))
     return { success: true, data: data[0]?.value || null }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -45,7 +45,7 @@ export async function updateSetting(key: string, value: string) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }

@@ -2,7 +2,7 @@
 
 import { db } from '@/db'
 import { photos } from '@/db/schema'
-import { eq, desc, asc } from 'drizzle-orm'
+import { eq, asc } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { photoSchema } from '@/lib/validations'
@@ -12,7 +12,7 @@ export async function getPhotos() {
   try {
     const data = await db.select().from(photos).orderBy(asc(photos.sortOrder))
     return { success: true, data }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -21,20 +21,18 @@ export async function getPhotoBySlug(slug: string) {
   try {
     const data = await db.select().from(photos).where(eq(photos.slug, slug))
     return { success: true, data: data[0] || null }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
 
 export async function getFeaturedPhotos(limit?: number) {
   try {
-    let query = db.select().from(photos).where(eq(photos.featured, true)).orderBy(asc(photos.sortOrder))
-    if (limit) {
-      query = query.limit(limit) as any
-    }
-    const data = await query
+    const data = limit
+      ? await db.select().from(photos).where(eq(photos.featured, true)).orderBy(asc(photos.sortOrder)).limit(limit)
+      : await db.select().from(photos).where(eq(photos.featured, true)).orderBy(asc(photos.sortOrder))
     return { success: true, data }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -50,7 +48,7 @@ export async function createPhoto(formData: unknown) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -66,7 +64,7 @@ export async function updatePhoto(id: string, formData: unknown) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -88,7 +86,7 @@ export async function deletePhoto(id: string) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -103,7 +101,7 @@ export async function setPhotoFeatured(id: string, featured: boolean) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }

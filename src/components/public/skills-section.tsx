@@ -24,7 +24,7 @@ export async function SkillsSection() {
             <div key={category} className="bg-card border rounded-xl p-6 shadow-sm">
               <h3 className="text-xl font-semibold mb-4 text-center border-b pb-2">{category}</h3>
               <div className="flex flex-wrap gap-2 justify-center">
-                {skills.map((skill: any) => (
+                {skills.map((skill: Record<string, unknown>) => (
                   <span
                     key={skill.name}
                     className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium"

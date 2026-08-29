@@ -11,7 +11,7 @@ export async function getExperiences() {
   try {
     const data = await db.select().from(experiences).orderBy(asc(experiences.sortOrder))
     return { success: true, data }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -27,7 +27,7 @@ export async function createExperience(formData: unknown) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -43,7 +43,7 @@ export async function updateExperience(id: string, formData: unknown) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -58,7 +58,7 @@ export async function deleteExperience(id: string) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }

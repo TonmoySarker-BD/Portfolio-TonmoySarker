@@ -8,12 +8,12 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save } from "lucide-react";
 import Link from "next/link";
-import { use } from "react";
+
 
 export default function EditProjectPage({ params }: { params: { id: string } }) {
   const router = useRouter();
-  const id = (params as any).id;
-  const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm({
+  const id = (params as { id: string }).id;
+  const { register, handleSubmit, reset, setValue: _setValue, formState: { errors } } = useForm({
     resolver: zodResolver(projectSchema),
   });
 
@@ -24,7 +24,7 @@ export default function EditProjectPage({ params }: { params: { id: string } }) 
     // });
   }, [id, reset]);
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: Record<string, unknown> /* TODO: type */) => {
     try {
       if (typeof data.techStack === 'string') {
         data.techStack = data.techStack.split(',').map((s: string) => s.trim());
@@ -32,7 +32,7 @@ export default function EditProjectPage({ params }: { params: { id: string } }) 
       // await updateProject(id, data);
       toast.success("Project updated successfully");
       router.push('/dashboard/projects');
-    } catch (error) {
+    } catch {
       toast.error("Failed to update project");
     }
   };

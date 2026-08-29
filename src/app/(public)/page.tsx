@@ -46,7 +46,7 @@ export default async function HomePage() {
           
           {featuredProjects && featuredProjects.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {featuredProjects.map((project: any) => (
+              {featuredProjects.map((project: Record<string, unknown>) => (
                 <ProjectCard key={project.id} project={project} />
               ))}
             </div>
@@ -88,10 +88,10 @@ export default async function HomePage() {
           <div className="mt-16 grid md:grid-cols-5 gap-12 max-w-6xl mx-auto">
             <div className="md:col-span-2 space-y-8">
               <div>
-                <h3 className="text-2xl font-bold mb-4">Let's talk about everything!</h3>
+                <h3 className="text-2xl font-bold mb-4">Let&apos;s talk about everything!</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  I'm currently available for freelance work and new opportunities. 
-                  Whether you have a question or just want to say hi, I'll try my best to get back to you!
+                  I&apos;m currently available for freelance work and new opportunities. 
+                  Whether you have a question or just want to say hi, I&apos;ll try my best to get back to you!
                 </p>
               </div>
               

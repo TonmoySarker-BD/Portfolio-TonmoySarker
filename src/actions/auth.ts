@@ -14,7 +14,7 @@ export async function loginWithCredentials(formData: unknown) {
     
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -23,7 +23,7 @@ export async function loginWithGitHub() {
   try {
     await signIn('github', { redirectTo: '/dashboard' })
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     if (error.name === 'RedirectError') throw error
     return { success: false, error: error.message }
   }
@@ -33,7 +33,7 @@ export async function logout() {
   try {
     await signOut({ redirectTo: '/' })
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     if (error.name === 'RedirectError') throw error
     return { success: false, error: error.message }
   }

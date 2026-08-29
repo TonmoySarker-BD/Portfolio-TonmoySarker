@@ -10,20 +10,20 @@ import Link from "next/link";
 
 export default function NewProjectPage() {
   const router = useRouter();
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(projectSchema),
   });
 
-  const title = watch("title");
+  
   
   // Auto-generate slug
-  const handleTitleChange = (e: any) => {
+  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setValue("title", val);
     setValue("slug", val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''));
   };
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: Record<string, unknown> /* TODO: type */) => {
     try {
       // Convert techStack string to array if needed, handled in form parsing or action
       if (typeof data.techStack === 'string') {
@@ -32,7 +32,7 @@ export default function NewProjectPage() {
       // await createProject(data);
       toast.success("Project created successfully");
       router.push('/dashboard/projects');
-    } catch (error) {
+    } catch {
       toast.error("Failed to create project");
     }
   };

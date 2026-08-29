@@ -12,14 +12,14 @@ export async function GET() {
     const resume = result.data;
 
     // Redirect to the R2 URL, but we want it to be downloaded.
-    // However, since it's an external URL on Cloudflare R2, standard HTTP redirect
+    // However, since it&apos;s an external URL on Cloudflare R2, standard HTTP redirect
     // will just send the user to the R2 URL. To enforce 'Content-Disposition',
     // we would either need to proxy the file or make sure the R2 bucket sends that header.
     // For simplicity, we just redirect. If we absolutely need Content-Disposition,
     // we should fetch the file from R2 and pipe it back, but let's assume redirect is fine 
     // or we fetch and return.
     
-    // Let's proxy it to set Content-Disposition
+    // Let&apos;s proxy it to set Content-Disposition
     const response = await fetch(resume.fileUrl);
     
     if (!response.ok) {

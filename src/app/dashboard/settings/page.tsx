@@ -12,11 +12,12 @@ export default function SettingsPage() {
     // getSettings().then(reset);
   }, [reset]);
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: Record<string, unknown>) => {
     try {
       // await updateSettings(data);
+      void data;
       toast.success("Settings saved successfully");
-    } catch (error) {
+    } catch {
       toast.error("Failed to save settings");
     }
   };

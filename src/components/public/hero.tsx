@@ -11,7 +11,7 @@ export async function Hero() {
         <div className="max-w-3xl mx-auto text-center space-y-8 animate-fade-in-up">
           <div className="space-y-4">
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tighter">
-              Hi, I'm <span className="text-primary">{profile?.name || "Tonmoy Sarker"}</span>
+              Hi, I&apos;m <span className="text-primary">{profile?.name || "Tonmoy Sarker"}</span>
             </h1>
             <h2 className="text-xl md:text-2xl text-muted-foreground font-medium">
               {profile?.title || "Software Programmer at Cansoft Technology"}

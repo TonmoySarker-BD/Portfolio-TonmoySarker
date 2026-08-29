@@ -11,7 +11,7 @@ import {
 import { signOut } from 'next-auth/react';
 
 interface SidebarProps {
-  user: any;
+  user?: { name?: string | null; email?: string | null; image?: string | null };
 }
 
 const navItems = [
@@ -27,7 +27,7 @@ const navItems = [
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
-export default function Sidebar({ user }: SidebarProps) {
+export default function Sidebar(_props: SidebarProps) {
   const pathname = usePathname();
 
   return (

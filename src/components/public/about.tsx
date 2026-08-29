@@ -27,7 +27,7 @@ export async function About() {
           
           <div className="space-y-6">
             <div className="space-y-2">
-              <h3 className="text-2xl font-bold">Hello, I'm {profile?.name || "Tonmoy Sarker"}</h3>
+              <h3 className="text-2xl font-bold">Hello, I&apos;m {profile?.name || "Tonmoy Sarker"}</h3>
               <p className="text-primary font-medium">{profile?.title || "Software Programmer at Cansoft Technology"}</p>
             </div>
             

@@ -13,7 +13,7 @@ export default function MessagesPage() {
     // getMessages().then(setMessages);
   }, []);
 
-  const handleToggleRead = async (id: string, currentStatus: boolean) => {
+  const handleToggleRead = async (_id: string, _currentStatus: boolean) => {
     toast.success("Message status updated");
   };
 
@@ -47,7 +47,7 @@ export default function MessagesPage() {
                 </h3>
                 <p className="text-sm text-muted-foreground">From: {msg.name} &lt;{msg.email}&gt;</p>
               </div>
-              <span className="text-xs text-muted-foreground">{new Date(msg.createdAt || Date.now()).toLocaleDateString()}</span>
+              <span className="text-xs text-muted-foreground">{msg.createdAt ? new Date(msg.createdAt).toLocaleDateString() : 'N/A'}</span>
             </div>
             <p className="mt-2 text-sm whitespace-pre-wrap">{msg.message}</p>
             <div className="flex gap-4 mt-4 pt-4 border-t">

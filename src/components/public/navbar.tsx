@@ -19,7 +19,7 @@ export function Navbar() {
       if (timeoutId) return;
       timeoutId = setTimeout(() => {
         handleScroll();
-        timeoutId = undefined as any;
+        timeoutId = undefined;
       }, 100);
     };
 

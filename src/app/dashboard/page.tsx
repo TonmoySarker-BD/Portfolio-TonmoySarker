@@ -34,7 +34,7 @@ export default async function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Welcome back, {session?.user?.name?.split(' ')[0] || 'Admin'}!</h1>
-          <p className="text-muted-foreground mt-1">Here's an overview of your portfolio.</p>
+          <p className="text-muted-foreground mt-1">Here&apos;s an overview of your portfolio.</p>
         </div>
         <div className="flex gap-2">
           <Link href="/dashboard/projects/new" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors shadow-sm">

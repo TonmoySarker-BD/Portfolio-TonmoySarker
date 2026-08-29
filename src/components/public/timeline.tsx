@@ -20,7 +20,7 @@ export async function Timeline() {
           <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-0.5 bg-border transform md:-translate-x-1/2" />
           
           <div className="space-y-12">
-            {experiences.map((exp: any, index: number) => {
+            {experiences.map((exp: Record<string, unknown>, index: number) => {
               const isEven = index % 2 === 0;
               
               return (

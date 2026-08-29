@@ -2,7 +2,7 @@
 
 import { db } from '@/db'
 import { contactMessages } from '@/db/schema'
-import { eq, desc, count } from 'drizzle-orm'
+import { eq, _desc, count } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { contactMessageSchema } from '@/lib/validations'
@@ -13,9 +13,9 @@ export async function getMessages() {
     const session = await auth()
     if (!session) throw new Error('Unauthorized')
 
-    const data = await db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt))
+    const data = await db.select().from(contactMessages).orderBy(_desc(contactMessages.createdAt))
     return { success: true, data }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -27,7 +27,7 @@ export async function getUnreadCount() {
 
     const result = await db.select({ count: count() }).from(contactMessages).where(eq(contactMessages.isRead, false))
     return { success: true, data: result[0].count }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -46,7 +46,7 @@ export async function sendMessage(formData: unknown) {
     })
     
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -59,7 +59,7 @@ export async function markAsRead(id: string) {
     await db.update(contactMessages).set({ isRead: true }).where(eq(contactMessages.id, id))
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -72,7 +72,7 @@ export async function markAsUnread(id: string) {
     await db.update(contactMessages).set({ isRead: false }).where(eq(contactMessages.id, id))
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -85,7 +85,7 @@ export async function deleteMessage(id: string) {
     await db.delete(contactMessages).where(eq(contactMessages.id, id))
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }

@@ -14,7 +14,7 @@ async function seed() {
 
   // 1. Create admin user
   const passwordHash = await bcrypt.hash('admin123', 12); // Change this!
-  const [adminUser] = await db.insert(schema.users).values({
+  await db.insert(schema.users).values({
     name: 'Tonmoy Sarker',
     email: 'admin@tonmoysarker.com', // Change to your real email
     passwordHash,

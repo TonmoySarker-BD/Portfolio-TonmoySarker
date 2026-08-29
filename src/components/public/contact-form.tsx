@@ -39,7 +39,7 @@ export function ContactForm() {
       } else {
         toast.error(result.error || "Failed to send message. Please try again.");
       }
-    } catch (error) {
+    } catch {
       toast.error("An unexpected error occurred.");
     } finally {
       setIsSubmitting(false);

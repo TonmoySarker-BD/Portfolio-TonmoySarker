@@ -2,16 +2,16 @@
 
 import { db } from '@/db'
 import { resumeVersions } from '@/db/schema'
-import { eq, desc } from 'drizzle-orm'
+import { eq, _desc } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { deleteFromR2, uploadToR2 } from '@/lib/r2'
 
 export async function getResumeVersions() {
   try {
-    const data = await db.select().from(resumeVersions).orderBy(desc(resumeVersions.version))
+    const data = await db.select().from(resumeVersions).orderBy(_desc(resumeVersions.version))
     return { success: true, data }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -20,7 +20,7 @@ export async function getActiveResume() {
   try {
     const data = await db.select().from(resumeVersions).where(eq(resumeVersions.isActive, true))
     return { success: true, data: data[0] || null }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -38,7 +38,7 @@ export async function uploadResume(formData: FormData) {
     const fileUrl = await uploadToR2(buffer, file.name, file.type)
 
     // Get latest version
-    const latest = await db.select({ version: resumeVersions.version }).from(resumeVersions).orderBy(desc(resumeVersions.version)).limit(1)
+    const latest = await db.select({ version: resumeVersions.version }).from(resumeVersions).orderBy(_desc(resumeVersions.version)).limit(1)
     const nextVersion = latest.length > 0 ? latest[0].version + 1 : 1
 
     await db.transaction(async (tx) => {
@@ -58,7 +58,7 @@ export async function uploadResume(formData: FormData) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -76,7 +76,7 @@ export async function setActiveVersion(id: string) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
@@ -98,7 +98,7 @@ export async function deleteResumeVersion(id: string) {
     revalidatePath('/')
     revalidatePath('/dashboard')
     return { success: true }
-  } catch (error: any) {
+  } catch (error) {
     return { success: false, error: error.message }
   }
 }
