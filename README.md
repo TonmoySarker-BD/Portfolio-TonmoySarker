@@ -1,4 +1,4 @@
-# Tonmoy Sarker — Portfolio & CMS Dashboard ..
+# Tonmoy Sarker — Portfolio & CMS Dashboard .
 
 A modern, dynamic portfolio website with a full CMS-style admin dashboard.
 
