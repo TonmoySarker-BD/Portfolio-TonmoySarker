@@ -8,7 +8,12 @@ import { Mail, Lock, Github, Loader2 } from 'lucide-react';
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => (
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('error') === 'RegistrationClosed'
+      ? 'Registration is closed. Only existing accounts can sign in.'
+      : ''
+  ));
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
@@ -106,15 +111,14 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="mt-6">
-            <button
-              onClick={handleGitHubLogin}
-              className="w-full flex justify-center items-center py-2.5 px-4 border border-input rounded-md shadow-sm text-sm font-medium text-foreground bg-background hover:bg-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring transition-colors"
-            >
-              <Github className="h-5 w-5 mr-2" />
-              GitHub
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleGitHubLogin}
+            className="mt-6 w-full flex justify-center items-center py-2.5 px-4 border border-input rounded-md shadow-sm text-sm font-medium text-foreground bg-background hover:bg-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring transition-colors"
+          >
+            <Github className="h-5 w-5 mr-2" />
+            GitHub
+          </button>
         </div>
       </div>
     </div>

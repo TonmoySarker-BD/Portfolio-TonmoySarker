@@ -21,6 +21,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     GitHub({
       clientId: process.env.AUTH_GITHUB_ID,
       clientSecret: process.env.AUTH_GITHUB_SECRET,
+      allowDangerousEmailAccountLinking: true,
     }),
     Credentials({
       credentials: {
@@ -54,6 +55,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    async signIn({ user, account }) {
+      if (account?.provider === 'github') {
+        if (!user.email) return '/login?error=RegistrationClosed';
+
+        const existingUser = await db.query.users.findFirst({
+          where: eq(users.email, user.email),
+        });
+
+        if (!existingUser) return '/login?error=RegistrationClosed';
+      }
+
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) {
         (token as Record<string, unknown>).role = (user as unknown as Record<string, unknown>).role;
