@@ -47,6 +47,9 @@ jobs:
       - name: Build Project Artifacts
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
 
       - name: Deploy to Vercel
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
