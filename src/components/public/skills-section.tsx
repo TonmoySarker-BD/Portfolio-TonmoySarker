@@ -2,7 +2,7 @@ import { getSkillsByCategory } from "@/actions/skills";
 import { SectionHeading } from "./section-heading";
 
 export async function SkillsSection() {
-  const skillsByCategory = await getSkillsByCategory();
+  const skillsResult = await getSkillsByCategory();
   
   // Fallback data if DB is empty or action fails
   const fallbackSkills = {
@@ -12,7 +12,9 @@ export async function SkillsSection() {
     Tools: [{ name: "TypeScript" }, { name: "Git" }],
   };
 
-  const categoriesToRender = skillsByCategory || fallbackSkills;
+  const categoriesToRender = skillsResult.success && skillsResult.data
+    ? skillsResult.data
+    : fallbackSkills;
 
   return (
     <section id="skills" className="py-20">
