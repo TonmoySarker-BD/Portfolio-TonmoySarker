@@ -1,27 +1,26 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
   Save,
   Loader2,
-  Upload,
   ImageIcon,
   X,
-  CheckCircle2,
   Globe,
   BarChart2,
+  FolderOpen,
 } from "lucide-react";
 import { getSettings, updateSetting } from "@/actions/settings";
+import { MediaPickerDrawer } from "@/components/dashboard/media-picker-drawer";
 import Image from "next/image";
 
 export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [faviconUrl, setFaviconUrl] = useState<string | null>(null);
-  const [faviconUploading, setFaviconUploading] = useState(false);
-  const faviconInputRef = useRef<HTMLInputElement>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const { register, handleSubmit, reset, setValue } = useForm();
 
@@ -31,18 +30,14 @@ export default function SettingsPage() {
       if (mounted) {
         if (res.success && res.data) {
           reset(res.data);
-          if (res.data.faviconUrl) {
-            setFaviconUrl(res.data.faviconUrl);
-          }
+          if (res.data.faviconUrl) setFaviconUrl(res.data.faviconUrl as string);
         } else if (res.error) {
           toast.error(res.error);
         }
         setLoading(false);
       }
     });
-    return () => {
-      mounted = false;
-    };
+    return () => { mounted = false; };
   }, [reset]);
 
   const onSubmit = async (data: Record<string, unknown>) => {
@@ -60,49 +55,15 @@ export default function SettingsPage() {
     }
   };
 
-  const handleFaviconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validate type
-    const allowed = ["image/png", "image/jpeg", "image/webp", "image/x-icon", "image/vnd.microsoft.icon", "image/svg+xml"];
-    if (!allowed.includes(file.type)) {
-      toast.error("Please upload a PNG, JPEG, WebP, SVG, or ICO file.");
-      return;
-    }
-
-    // Validate size (max 512 KB)
-    if (file.size > 512 * 1024) {
-      toast.error("Favicon must be smaller than 512 KB.");
-      return;
-    }
-
-    setFaviconUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("folder", "logos");
-
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
-      if (!res.ok) throw new Error("Upload failed");
-
-      const { url } = (await res.json()) as { url: string };
-      setFaviconUrl(url);
-      setValue("faviconUrl", url);
-      toast.success("Favicon uploaded. Click Save to apply.");
-    } catch {
-      toast.error("Favicon upload failed. Please try again.");
-    } finally {
-      setFaviconUploading(false);
-      // Reset the file input so the same file can be re-selected
-      if (faviconInputRef.current) faviconInputRef.current.value = "";
-    }
+  const handleFaviconSelect = (url: string) => {
+    setFaviconUrl(url);
+    setValue("faviconUrl", url);
+    toast.success("Favicon selected. Click Save to apply.");
   };
 
   const clearFavicon = () => {
     setFaviconUrl(null);
     setValue("faviconUrl", "");
-    if (faviconInputRef.current) faviconInputRef.current.value = "";
   };
 
   if (loading) {
@@ -143,44 +104,29 @@ export default function SettingsPage() {
         <section className="bg-card border border-border/70 rounded-2xl p-6 space-y-5">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <ImageIcon className="w-4 h-4 text-primary" />
-            <span>Favicon & Site Icon</span>
+            <span>Favicon &amp; Site Icon</span>
           </div>
           <p className="text-xs text-muted-foreground -mt-2">
-            Upload an image from your media library to use as the browser tab icon.
+            Pick any image from your Media Library to use as the browser tab icon.
             Recommended: 32×32 or 64×64 PNG/ICO. Falls back to{" "}
-            <code className="font-mono text-[11px] bg-muted px-1 py-0.5 rounded">/favicon.ico</code>{" "}
+            <code className="font-mono text-[11px] bg-muted px-1 py-0.5 rounded">/TonmoySarkerlogo.png</code>{" "}
             if not set.
           </p>
 
-          {/* Hidden file input */}
-          <input
-            ref={faviconInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/x-icon,image/vnd.microsoft.icon,image/svg+xml"
-            className="hidden"
-            onChange={handleFaviconUpload}
-          />
-
-          {/* URL is stored in the form so it's included in onSubmit */}
+          {/* URL stored in form for onSubmit */}
           <input type="hidden" {...register("faviconUrl")} />
 
-          <div className="flex items-start gap-5 flex-wrap">
-            {/* Preview box */}
+          <div className="flex items-center gap-5 flex-wrap">
+            {/* Preview */}
             <div className="relative w-20 h-20 rounded-xl border-2 border-dashed border-border/60 bg-muted/30 flex items-center justify-center shrink-0 overflow-hidden">
               {faviconUrl ? (
                 <>
-                  <Image
-                    src={faviconUrl}
-                    alt="Favicon preview"
-                    fill
-                    unoptimized
-                    className="object-contain p-2"
-                  />
+                  <Image src={faviconUrl} alt="Favicon preview" fill unoptimized className="object-contain p-2" />
                   <button
                     type="button"
                     onClick={clearFavicon}
                     className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-white flex items-center justify-center shadow-sm hover:bg-destructive/80 transition-colors"
-                    title="Remove favicon"
+                    title="Clear favicon"
                   >
                     <X size={11} />
                   </button>
@@ -190,32 +136,22 @@ export default function SettingsPage() {
               )}
             </div>
 
-            {/* Upload & status */}
-            <div className="flex flex-col gap-3">
+            {/* Picker button */}
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
-                onClick={() => faviconInputRef.current?.click()}
-                disabled={faviconUploading}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border/70 bg-background hover:bg-muted/40 text-sm font-medium transition-colors disabled:opacity-50"
+                onClick={() => setPickerOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border/70 bg-background hover:bg-muted/40 text-sm font-medium transition-colors"
               >
-                {faviconUploading ? (
-                  <Loader2 size={15} className="animate-spin" />
-                ) : (
-                  <Upload size={15} className="text-primary" />
-                )}
-                {faviconUploading ? "Uploading…" : "Upload from Media Library"}
+                <FolderOpen size={15} className="text-primary" />
+                Choose from Media Library
               </button>
 
-              {faviconUrl && (
-                <div className="flex items-start gap-2 text-xs text-muted-foreground max-w-xs">
-                  <CheckCircle2 size={14} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span className="break-all">{faviconUrl}</span>
-                </div>
+              {faviconUrl ? (
+                <p className="text-[11px] text-muted-foreground break-all max-w-xs">{faviconUrl}</p>
+              ) : (
+                <p className="text-[11px] text-muted-foreground">No favicon set — using default logo</p>
               )}
-
-              <p className="text-[11px] text-muted-foreground">
-                PNG, JPEG, WebP, SVG, ICO · Max 512 KB
-              </p>
             </div>
           </div>
         </section>
@@ -279,6 +215,15 @@ export default function SettingsPage() {
           </div>
         </section>
       </form>
+
+      {/* Media Picker Drawer */}
+      <MediaPickerDrawer
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onSelect={handleFaviconSelect}
+        accept="image"
+        uploadFolder="photos"
+      />
     </div>
   );
 }

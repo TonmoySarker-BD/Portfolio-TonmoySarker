@@ -18,8 +18,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
-    const validFolders = ['photos', 'projects', 'resume', 'avatar', 'logos'];
-    const uploadFolder = folder && validFolders.includes(folder) ? folder : 'uploads';
+    const validFolders = ['photos', 'files'];
+    const uploadFolder = folder && validFolders.includes(folder) ? folder : 'files';
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
