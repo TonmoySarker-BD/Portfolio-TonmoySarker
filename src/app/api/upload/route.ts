@@ -37,8 +37,8 @@ export async function POST(req: NextRequest) {
       .replace(/^-+|-+$/g, '')
       .slice(0, 60); // cap length
 
-    // 6-char unique suffix to prevent collisions (same filename uploaded twice)
-    const suffix = Math.random().toString(36).slice(2, 8);
+    // Timestamp suffix to prevent collisions and preserve upload order
+    const suffix = Date.now();
     const filename = `${slug}-${suffix}.${extension}`;
     const key = `${uploadFolder}/${filename}`;
 
