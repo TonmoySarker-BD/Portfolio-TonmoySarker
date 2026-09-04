@@ -42,7 +42,7 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
   const nameParts = name.split(" ");
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden pt-20">
+    <section className="relative min-h-screen flex items-center overflow-hidden">
 
       {/* ── Dot-grid background ── */}
       <div
@@ -67,13 +67,13 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
           <div className="w-full lg:w-[60%] flex flex-col gap-7">
 
             {/* Eyebrow badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-semibold w-fit">
+            {/* <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-semibold w-fit">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
               </span>
               Available for opportunities
-            </div>
+            </div> */}
 
             {/* Name + title */}
             <div className="space-y-3">

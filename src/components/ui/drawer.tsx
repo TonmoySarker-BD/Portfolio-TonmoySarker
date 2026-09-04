@@ -82,7 +82,7 @@ export function Drawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-[999]"
+            className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-99"
             onClick={onClose}
           />
 
@@ -93,7 +93,7 @@ export function Drawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className={`fixed inset-y-0 right-0 w-full ${width} bg-white dark:bg-card shadow-2xl z-[1000] flex flex-col`}
+            className={`fixed inset-y-0 right-0 w-full ${width} bg-white dark:bg-card shadow-2xl z-100 flex flex-col`}
           >
             {/* ── Header ── */}
             <div className="flex items-center gap-4 px-8 pt-8 pb-5 border-b border-slate-100 dark:border-border shrink-0">
