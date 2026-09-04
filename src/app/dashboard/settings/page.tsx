@@ -19,6 +19,7 @@ import Image from "next/image";
 export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSavingFavicon, setIsSavingFavicon] = useState(false);
   const [faviconUrl, setFaviconUrl] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -55,10 +56,18 @@ export default function SettingsPage() {
     }
   };
 
-  const handleFaviconSelect = (url: string) => {
-    setFaviconUrl(url);
-    setValue("faviconUrl", url);
-    toast.success("Favicon selected. Click Save to apply.");
+  const handleFaviconSelect = async (url: string) => {
+    setIsSavingFavicon(true);
+    try {
+      await updateSetting("faviconUrl", url);
+      setFaviconUrl(url);
+      setValue("faviconUrl", url);
+      toast.success("Favicon saved successfully.");
+    } catch {
+      toast.error("Failed to save favicon.");
+    } finally {
+      setIsSavingFavicon(false);
+    }
   };
 
   const clearFavicon = () => {
@@ -258,6 +267,7 @@ export default function SettingsPage() {
         onSelect={handleFaviconSelect}
         accept="image"
         uploadFolder="photos"
+        confirmLabel={isSavingFavicon ? "Saving…" : "Save Favicon"}
       />
     </div>
   );

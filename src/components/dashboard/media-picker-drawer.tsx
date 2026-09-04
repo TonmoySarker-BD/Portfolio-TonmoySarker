@@ -34,6 +34,8 @@ interface MediaPickerDrawerProps {
   accept?: 'image' | 'all';
   /** Which R2 folder new uploads go into */
   uploadFolder?: 'photos' | 'files';
+  /** Label for the confirm button. Defaults to "Select" */
+  confirmLabel?: string;
 }
 
 function formatBytes(bytes: number) {
@@ -52,6 +54,7 @@ export function MediaPickerDrawer({
   onSelect,
   accept = 'all',
   uploadFolder = 'photos',
+  confirmLabel = 'Select',
 }: MediaPickerDrawerProps) {
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -189,7 +192,7 @@ export function MediaPickerDrawer({
           disabled={!selected}
           className="px-5 py-2 text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium disabled:opacity-40"
         >
-          Select
+          {confirmLabel}
         </button>
       </div>
     </div>
