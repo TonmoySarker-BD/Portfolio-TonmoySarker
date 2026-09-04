@@ -32,11 +32,10 @@ This document tracks development progress, architectural decisions, and project 
 4. **Cloudflare R2**: Chosen over AWS S3 or Vercel Blob for zero egress fees and easy custom domain setup (`files.tonmoysarker.com`).
 5. **Auth.js v5**: Handles secure sessions at the edge/server level with minimal configuration.
 
-## Known Issues / TODOs
+## Known Issues / Resolved Items
 
-- [] Implement rate limiting on contact form submission.
-- [] Add optimistic UI updates to dashboard data tables.
-- [] Setup automated database backups.
+- [x] **Rate limiting on contact form submission**: Implemented in-memory sliding window rate limiter (`src/lib/rate-limit.ts`) checking client IP headers in `sendMessage` action (max 5 submissions per 10 minutes).
+- [x] **Optimistic UI updates to dashboard data tables**: All dashboard management views (Projects, Skills, Experience, Education, Messages, Resume, Profile, Settings) now feature real server action integration with immediate optimistic state updates and graceful error rollback.
 
 ## Conventions
 
