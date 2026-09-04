@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Image from 'next/image';
 import {
-  X,
   Upload,
   Loader2,
   Search,
@@ -15,6 +14,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Drawer } from '@/components/ui/drawer';
 
 export interface MediaItem {
   key: string;
@@ -30,9 +30,9 @@ interface MediaPickerDrawerProps {
   onClose: () => void;
   /** Called with the selected file's public URL */
   onSelect: (url: string) => void;
-  /** If set, only show items whose mimeType starts with this prefix */
+  /** Filter to images only ('image') or show everything ('all') */
   accept?: 'image' | 'all';
-  /** Which folder to upload new files into */
+  /** Which R2 folder new uploads go into */
   uploadFolder?: 'photos' | 'files';
 }
 
@@ -65,9 +65,9 @@ export function MediaPickerDrawer({
   const fetchMedia = useCallback(async () => {
     setLoading(true);
     try {
-      const folder = tab === 'all' ? '' : `?folder=${tab}`;
-      const res = await fetch(`/api/media${folder}`);
-      if (!res.ok) throw new Error('Failed to fetch');
+      const query = tab === 'all' ? '' : `?folder=${tab}`;
+      const res = await fetch(`/api/media${query}`);
+      if (!res.ok) throw new Error('Failed');
       const data = (await res.json()) as { items: MediaItem[] };
       setItems(data.items);
     } catch {
@@ -78,19 +78,8 @@ export function MediaPickerDrawer({
   }, [tab]);
 
   useEffect(() => {
-    if (open) {
-      setSelected(null);
-      fetchMedia();
-    }
+    if (open) { setSelected(null); fetchMedia(); }
   }, [open, fetchMedia]);
-
-  // Close on Escape
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [open, onClose]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -121,8 +110,8 @@ export function MediaPickerDrawer({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: item.key }),
       });
-      if (!res.ok) throw new Error('Delete failed');
-      toast.success('File deleted from R2 and database.');
+      if (!res.ok) throw new Error('Failed');
+      toast.success('File deleted.');
       setItems((prev) => prev.filter((i) => i.key !== item.key));
       if (selected === item.url) setSelected(null);
     } catch {
@@ -132,226 +121,183 @@ export function MediaPickerDrawer({
     }
   };
 
-  const handleCopyUrl = (url: string) => {
-    navigator.clipboard.writeText(url);
-    toast.success('URL copied to clipboard.');
-  };
-
-  const handleConfirmSelect = () => {
-    if (!selected) return;
-    onSelect(selected);
-    onClose();
-  };
-
   const filtered = items.filter((item) => {
     const matchSearch = item.filename.toLowerCase().includes(search.toLowerCase());
     const matchAccept = accept === 'image' ? isImage(item.filename) : true;
     return matchSearch && matchAccept;
   });
 
-  if (!open) return null;
+  // ── Toolbar (passed into Drawer header) ──────────────────────────────────
+  const toolbar = (
+    <div className="flex items-center gap-3 px-8 py-4 border-b border-slate-100 dark:border-border flex-wrap">
+      {/* Tabs */}
+      <div className="flex gap-1 bg-slate-100 dark:bg-muted rounded-lg p-1 text-xs font-medium">
+        {(['all', 'photos', 'files'] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={`px-3 py-1.5 rounded-md capitalize transition-colors ${
+              tab === t
+                ? 'bg-white dark:bg-background text-slate-900 dark:text-foreground shadow-sm'
+                : 'text-slate-500 dark:text-muted-foreground hover:text-slate-800 dark:hover:text-foreground'
+            }`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
+      {/* Search */}
+      <div className="relative flex-1 min-w-[140px]">
+        <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search files…"
+          className="w-full pl-8 pr-3 h-8 text-sm rounded-lg border border-slate-200 dark:border-border bg-white dark:bg-background text-slate-900 dark:text-foreground placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/40"
+        />
+      </div>
+
+      {/* Upload */}
+      <input ref={fileInputRef} type="file" className="hidden" onChange={handleUpload} />
+      <button
+        onClick={() => fileInputRef.current?.click()}
+        disabled={uploading}
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 shrink-0"
+      >
+        {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+        {uploading ? 'Uploading…' : 'Upload'}
+      </button>
+    </div>
+  );
+
+  // ── Footer ───────────────────────────────────────────────────────────────
+  const footer = (
+    <div className="flex items-center justify-between gap-4">
+      <p className="text-xs text-slate-400 dark:text-muted-foreground truncate max-w-xs">
+        {selected ? selected.split('/').pop() : 'Click a file to select it'}
+      </p>
+      <div className="flex gap-2 shrink-0">
+        <button
+          onClick={onClose}
+          className="px-5 py-2 text-sm rounded-xl border border-slate-200 dark:border-border text-slate-600 dark:text-muted-foreground hover:bg-slate-50 dark:hover:bg-muted transition-colors font-medium"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={() => { if (selected) { onSelect(selected); onClose(); } }}
+          disabled={!selected}
+          className="px-5 py-2 text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium disabled:opacity-40"
+        >
+          Select
+        </button>
+      </div>
+    </div>
+  );
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+    <Drawer
+      isOpen={open}
+      onClose={onClose}
+      title="Media Library"
+      description={`${items.length} file${items.length !== 1 ? 's' : ''} in your R2 bucket`}
+      headerActions={
+        <button
+          onClick={fetchMedia}
+          disabled={loading}
+          title="Refresh"
+          className="h-9 w-9 flex items-center justify-center rounded-full border border-slate-200 dark:border-border hover:bg-slate-50 dark:hover:bg-muted text-slate-500 transition-colors"
+        >
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+        </button>
+      }
+      footer={footer}
+    >
+      {/* Toolbar lives inside the scrollable area but is visually sticky via flex layout */}
+      {toolbar}
 
-      {/* Drawer */}
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-2xl bg-background border-l border-border shadow-2xl flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
-          <div>
-            <h2 className="text-lg font-semibold">Media Library</h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {items.length} file{items.length !== 1 ? 's' : ''} in R2
-            </p>
+      {/* Grid */}
+      <div className="px-8 py-6">
+        {loading ? (
+          <div className="flex flex-col items-center justify-center h-48 gap-3 text-slate-400">
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <p className="text-sm">Loading media…</p>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={fetchMedia}
-              disabled={loading}
-              className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
-              title="Refresh"
-            >
-              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-            </button>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-lg hover:bg-muted transition-colors"
-              aria-label="Close"
-            >
-              <X size={18} />
-            </button>
+        ) : filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-48 gap-2 text-slate-400">
+            <ImageIcon className="w-9 h-9 opacity-30" />
+            <p className="text-sm">{search ? 'No files match your search.' : 'No files uploaded yet.'}</p>
           </div>
-        </div>
+        ) : (
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+            {filtered.map((item) => {
+              const img = isImage(item.filename);
+              const isSelected = selected === item.url;
+              const isBeingDeleted = deleting === item.key;
 
-        {/* Toolbar */}
-        <div className="px-5 py-3 border-b border-border/60 flex items-center gap-3 flex-wrap shrink-0">
-          {/* Tabs */}
-          <div className="flex gap-1 bg-muted rounded-lg p-1 text-xs font-medium">
-            {(['all', 'photos', 'files'] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={`px-3 py-1.5 rounded-md capitalize transition-colors ${
-                  tab === t
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-
-          {/* Search */}
-          <div className="relative flex-1 min-w-[160px]">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search files…"
-              className="w-full pl-8 pr-3 h-8 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/40"
-            />
-          </div>
-
-          {/* Upload */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            className="hidden"
-            onChange={handleUpload}
-          />
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 shrink-0"
-          >
-            {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
-            {uploading ? 'Uploading…' : 'Upload'}
-          </button>
-        </div>
-
-        {/* Grid */}
-        <div className="flex-1 overflow-y-auto p-5">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center h-40 text-muted-foreground gap-3">
-              <Loader2 className="w-6 h-6 animate-spin" />
-              <p className="text-sm">Loading media…</p>
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-40 text-muted-foreground gap-2">
-              <ImageIcon className="w-8 h-8 opacity-30" />
-              <p className="text-sm">
-                {search ? 'No files match your search.' : 'No files uploaded yet.'}
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-              {filtered.map((item) => {
-                const img = isImage(item.filename);
-                const isSelected = selected === item.url;
-                const isBeingDeleted = deleting === item.key;
-
-                return (
-                  <div
-                    key={item.key}
-                    onClick={() => setSelected(isSelected ? null : item.url)}
-                    className={`group relative rounded-xl border-2 overflow-hidden cursor-pointer transition-all duration-150 ${
-                      isSelected
-                        ? 'border-primary ring-2 ring-primary/30 shadow-md'
-                        : 'border-border hover:border-primary/50'
-                    }`}
-                  >
-                    {/* Thumbnail */}
-                    <div className="aspect-square bg-muted/40 relative">
-                      {img ? (
-                        <Image
-                          src={item.url}
-                          alt={item.filename}
-                          fill
-                          unoptimized
-                          className="object-cover"
-                        />
-                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <FileText className="w-8 h-8 text-muted-foreground/50" />
-                        </div>
-                      )}
-
-                      {/* Selected checkmark */}
-                      {isSelected && (
-                        <div className="absolute top-1.5 left-1.5 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow">
-                          <CheckCircle2 size={13} className="text-primary-foreground" />
-                        </div>
-                      )}
-
-                      {/* Hover actions */}
-                      <div className="absolute top-1.5 right-1.5 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button
-                          onClick={(e) => { e.stopPropagation(); handleCopyUrl(item.url); }}
-                          className="w-6 h-6 rounded-md bg-background/90 backdrop-blur flex items-center justify-center hover:bg-background shadow-sm"
-                          title="Copy URL"
-                        >
-                          <Copy size={11} />
-                        </button>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); handleDelete(item); }}
-                          disabled={isBeingDeleted}
-                          className="w-6 h-6 rounded-md bg-background/90 backdrop-blur flex items-center justify-center hover:bg-red-500 hover:text-white shadow-sm text-red-500 transition-colors"
-                          title="Delete"
-                        >
-                          {isBeingDeleted ? <Loader2 size={11} className="animate-spin" /> : <Trash2 size={11} />}
-                        </button>
+              return (
+                <div
+                  key={item.key}
+                  onClick={() => setSelected(isSelected ? null : item.url)}
+                  className={`group relative rounded-2xl overflow-hidden cursor-pointer transition-all duration-150 border-2 ${
+                    isSelected
+                      ? 'border-primary ring-2 ring-primary/20 shadow-md'
+                      : 'border-slate-200 dark:border-border hover:border-primary/50'
+                  }`}
+                >
+                  {/* Thumbnail */}
+                  <div className="aspect-square bg-slate-50 dark:bg-muted relative">
+                    {img ? (
+                      <Image src={item.url} alt={item.filename} fill unoptimized className="object-cover" />
+                    ) : (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-slate-300">
+                        <FileText className="w-8 h-8" />
+                        <span className="text-[10px] font-mono uppercase">{item.filename.split('.').pop()}</span>
                       </div>
-                    </div>
+                    )}
 
-                    {/* Info */}
-                    <div className="px-2 py-1.5 bg-background border-t border-border/60">
-                      <p className="text-[10px] font-medium truncate text-foreground leading-tight">
-                        {item.filename}
-                      </p>
-                      <p className="text-[9px] text-muted-foreground mt-0.5">
-                        {formatBytes(item.size)}
-                      </p>
+                    {/* Selected badge */}
+                    {isSelected && (
+                      <div className="absolute top-2 left-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow">
+                        <CheckCircle2 size={12} className="text-white" />
+                      </div>
+                    )}
+
+                    {/* Hover actions */}
+                    <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigator.clipboard.writeText(item.url);
+                          toast.success('URL copied.');
+                        }}
+                        className="w-6 h-6 rounded-lg bg-white/90 dark:bg-background/90 flex items-center justify-center hover:bg-white shadow-sm text-slate-600 dark:text-foreground"
+                        title="Copy URL"
+                      >
+                        <Copy size={11} />
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleDelete(item); }}
+                        disabled={isBeingDeleted}
+                        className="w-6 h-6 rounded-lg bg-white/90 dark:bg-background/90 flex items-center justify-center hover:bg-red-500 hover:text-white shadow-sm text-red-500 transition-colors"
+                        title="Delete"
+                      >
+                        {isBeingDeleted ? <Loader2 size={11} className="animate-spin" /> : <Trash2 size={11} />}
+                      </button>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
 
-        {/* Footer */}
-        <div className="px-5 py-4 border-t border-border flex items-center justify-between gap-3 shrink-0 bg-muted/20">
-          <p className="text-xs text-muted-foreground">
-            {selected ? (
-              <span className="truncate max-w-xs inline-block align-bottom">{selected}</span>
-            ) : (
-              'Click a file to select it'
-            )}
-          </p>
-          <div className="flex gap-2 shrink-0">
-            <button
-              onClick={onClose}
-              className="px-4 py-2 text-sm rounded-lg border border-border hover:bg-muted transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleConfirmSelect}
-              disabled={!selected}
-              className="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40"
-            >
-              Select
-            </button>
+                  {/* Info */}
+                  <div className="px-2 py-1.5 bg-white dark:bg-card border-t border-slate-100 dark:border-border">
+                    <p className="text-[10px] font-medium truncate text-slate-700 dark:text-foreground">{item.filename}</p>
+                    <p className="text-[9px] text-slate-400 dark:text-muted-foreground mt-0.5">{formatBytes(item.size)}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
+        )}
       </div>
-    </>
+    </Drawer>
   );
 }
