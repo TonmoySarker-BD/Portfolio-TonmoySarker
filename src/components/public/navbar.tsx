@@ -1,152 +1,193 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { Menu, X, Download } from "lucide-react";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { 
+  Download, ArrowUpRight, 
+  User, Cpu, Briefcase, Award, GraduationCap, Image as ImageIcon, Mail 
+} from "lucide-react";
+import { motion } from "framer-motion";
 
 const navLinks = [
-  { name: "About", href: "/#about" },
-  { name: "Skills", href: "/#skills" },
-  { name: "Projects", href: "/#projects" },
-  { name: "Experience", href: "/#experience" },
-  { name: "Education", href: "/#education" },
-  { name: "Photos", href: "/#photos" },
-  { name: "Contact", href: "/#contact" },
-];
+  { name: "About",      href: "/#about",      icon: User },
+  { name: "Skills",     href: "/#skills",     icon: Cpu },
+  { name: "Projects",   href: "/#projects",   icon: Briefcase },
+  { name: "Experience", href: "/#experience", icon: Award },
+  { name: "Education",  href: "/#education",  icon: GraduationCap },
+  { name: "Photos",     href: "/#photos",     icon: ImageIcon },
+  { name: "Contact",    href: "/#contact",    icon: Mail },
+] as const;
+
+/* ── Modern Glass Style ── */
+const islandStyle: React.CSSProperties = {
+  background: "rgba(255, 255, 255, 0.85)",
+  backdropFilter: "blur(32px) saturate(200%)",
+  WebkitBackdropFilter: "blur(32px) saturate(200%)",
+  border: "1px solid rgba(0, 0, 0, 0.08)",
+  boxShadow: "0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04)",
+};
+
+const bottomNavStyle: React.CSSProperties = {
+  background: "rgba(255, 255, 255, 0.90)",
+  backdropFilter: "blur(32px) saturate(200%)",
+  WebkitBackdropFilter: "blur(32px) saturate(200%)",
+  border: "1px solid rgba(0, 0, 0, 0.08)",
+  boxShadow: "0 -8px 32px rgba(0,0,0,0.06), 0 -2px 8px rgba(0,0,0,0.03)",
+};
 
 export function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
   const [activeHash, setActiveHash] = useState("");
+  const isHome = pathname === "/";
 
+  /* ── Section active via IntersectionObserver (homepage only) ── */
   useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          setIsScrolled(window.scrollY > 20);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Track active section via IntersectionObserver
-  useEffect(() => {
+    if (!isHome) { setActiveHash(""); return; }
     const ids = navLinks.map((l) => l.href.replace("/#", ""));
-    const observers: IntersectionObserver[] = [];
+    const obs: IntersectionObserver[] = [];
 
     ids.forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActiveHash(`#${id}`); },
-        { threshold: 0.4 }
+      const o = new IntersectionObserver(
+        ([e]) => { if (e.isIntersecting) setActiveHash(`#${id}`); },
+        { rootMargin: "-20% 0px -40% 0px" } 
       );
-      obs.observe(el);
-      observers.push(obs);
+      o.observe(el);
+      obs.push(o);
     });
+    return () => obs.forEach((o) => o.disconnect());
+  }, [isHome, pathname]);
 
-    return () => observers.forEach((o) => o.disconnect());
-  }, []);
+  /* ── Active link detection ── */
+  const isActive = useCallback((href: string) => {
+    if (href.startsWith("/#")) return isHome && activeHash === href.slice(1);
+    return pathname === href || pathname.startsWith(href + "/");
+  }, [isHome, activeHash, pathname]);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-background/95 backdrop-blur-xl border-b border-border/60 shadow-sm"
-          : "bg-background/60 backdrop-blur-md border-b border-border/20"
-      }`}
-    >
-      <div className="container mx-auto px-4 md:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
-
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-2 group"
-          >
-            <span className="text-xl font-black tracking-tighter text-foreground font-mono">
-              TS
-              <span className="text-primary">.</span>
-            </span>
+    <>
+      {/* ════════════ TOP NAVBAR (ISLAND - DESKTOP ONLY) ════════════ */}
+      <nav className="hidden lg:block fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-5xl">
+        <div 
+          style={islandStyle} 
+          className="rounded-full p-2 flex items-center justify-between"
+        >
+          {/* ── Brand / Logo (Left) ── */}
+          <Link href="/" className="flex items-center gap-3 pl-1 pr-4 py-1 rounded-full hover:bg-black/3 transition-colors group">
+            <div className="relative size-10 rounded-full overflow-hidden group-hover:scale-105 transition-transform duration-300">
+              <Image
+                src="/TonmoySarkerlogo.png"
+                alt="Tonmoy Sarker"
+                fill
+                className="object-cover"
+                priority
+                unoptimized
+              />
+            </div>
+            <div className="flex flex-col leading-none gap-0.5">
+              <span className="text-[14px] font-extrabold text-foreground tracking-tight">
+                Tonmoy<span className="text-primary">.</span>
+              </span>
+            </div>
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => {
-              const isActive = activeHash === link.href.replace("/", "");
-              return (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className={`relative px-3.5 py-2 text-sm font-medium rounded-lg transition-colors ${
-                    isActive
-                      ? "text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                  }`}
-                >
-                  {link.name}
-                  {isActive && (
-                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary" />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+          {/* ── Desktop Links + Resume CTA (Right Aligned) ── */}
+          <div className="hidden lg:flex items-center ml-auto pr-1">
+            
+            {/* Nav Links */}
+            <div className="flex items-center gap-1">
+              {navLinks.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <Link
+                    key={link.name}
+                    href={link.href}
+                    className="relative px-4 py-2 text-[13px] font-semibold tracking-wide transition-colors z-10"
+                  >
+                    {/* The sliding background pill */}
+                    {active && (
+                      <motion.div
+                        layoutId="desktopActiveNavIndicator"
+                        className="absolute inset-0 bg-foreground rounded-full -z-10"
+                        transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                      />
+                    )}
+                    <span className={`relative z-10 transition-colors duration-200 ${active ? "text-background" : "text-muted-foreground hover:text-foreground"}`}>
+                      {link.name}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
 
-          {/* CTA */}
-          <div className="hidden md:flex items-center gap-3">
+            {/* Divider */}
+            <span className="w-px h-5 bg-border/80 mx-3" aria-hidden />
+
+            {/* CTA Button */}
             <Link
               href="/resume"
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-sm hover:shadow-md"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300 text-[13px] font-bold tracking-wide"
             >
-              <Download size={14} />
               Resume
+              <ArrowUpRight size={14} className="opacity-70" />
             </Link>
           </div>
 
-          {/* Mobile toggle */}
-          <button
-            className="md:hidden p-2 rounded-lg text-foreground hover:bg-muted/60 transition-colors"
-            onClick={() => setIsMobileMenuOpen((o) => !o)}
-            aria-label="Toggle menu"
-          >
-            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile menu */}
-      <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ${
-          isMobileMenuOpen ? "max-h-[500px] border-b border-border" : "max-h-0"
-        } bg-background/95 backdrop-blur-xl`}
-      >
-        <div className="container mx-auto px-4 py-4 flex flex-col gap-1">
-          {navLinks.map((link) => (
+          {/* ── Mobile Top Right: Resume CTA only (Hamburger removed) ── */}
+          <div className="lg:hidden pr-1">
             <Link
-              key={link.name}
-              href={link.href}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="px-4 py-2.5 text-sm font-medium text-foreground hover:text-primary hover:bg-muted/60 rounded-xl transition-colors"
+              href="/resume"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all text-xs font-bold"
             >
-              {link.name}
+              Resume
+              <Download size={13} />
             </Link>
-          ))}
-          <Link
-            href="/resume"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="mt-2 flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors"
-          >
-            <Download size={14} />
-            Download Resume
-          </Link>
+          </div>
+
         </div>
+      </nav>
+
+      {/* ════════════ BOTTOM ICON NAV (MOBILE ONLY) ════════════ */}
+      <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[400px]">
+        <nav 
+          style={bottomNavStyle}
+          className="rounded-full p-2 flex items-center justify-between overflow-x-auto no-scrollbar gap-1"
+        >
+          {navLinks.map((link) => {
+            const active = isActive(link.href);
+            const Icon = link.icon;
+            
+            return (
+              <Link
+                key={link.name}
+                href={link.href}
+                aria-label={link.name}
+                className="relative w-11 h-11 rounded-full flex-shrink-0 z-10 flex items-center justify-center outline-none touch-manipulation"
+              >
+                {active && (
+                  <motion.div
+                    layoutId="mobileActiveNavIndicator"
+                    className="absolute inset-0 bg-foreground rounded-full -z-10"
+                    transition={{ type: "spring", stiffness: 450, damping: 30 }}
+                  />
+                )}
+                <motion.div
+                  animate={{ scale: active ? 1.25 : 1 }}
+                  transition={{ type: "spring", stiffness: 450, damping: 25 }}
+                  className={`relative z-10 flex items-center justify-center transition-colors duration-300 ${
+                    active ? "text-background" : "text-muted-foreground"
+                  }`}
+                >
+                  <Icon size={20} strokeWidth={active ? 2.5 : 2} />
+                </motion.div>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
-    </header>
+    </>
   );
 }
