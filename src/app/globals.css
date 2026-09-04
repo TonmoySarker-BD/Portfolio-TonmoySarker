@@ -229,3 +229,25 @@
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ── Solar orbit animations (hero section) ──
+   Zero-size pivot: wrapper rotates at orbit centre.
+   Planet is offset by radius along X then counter-rotates to stay upright.
+── */
+@keyframes orbit-cw {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes orbit-ccw {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
+}
+/* Counter-rotate keeps the icon upright as the arm spins */
+@keyframes counter-orbit-cw {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(-360deg); }
+}
+@keyframes counter-orbit-ccw {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
