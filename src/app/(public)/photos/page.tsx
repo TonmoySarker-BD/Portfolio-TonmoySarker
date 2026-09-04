@@ -27,10 +27,12 @@ export default async function PhotosPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(imageGallerySchema) }}
       />
       <div className="pt-24 pb-20">
-        <div className="container px-4 md:px-6">
-          <div className="mb-12">
-            <SectionHeading title="Photography" subtitle="Moments captured through my lens" align="left" />
-          </div>
+        <div className="container mx-auto px-4 md:px-6">
+          <SectionHeading
+            eyebrow="Visual Stories"
+            title="Photography"
+            subtitle="Moments captured through my lens"
+          />
           
           {photos && photos.length > 0 ? (
             <PhotoGrid photos={photos} />

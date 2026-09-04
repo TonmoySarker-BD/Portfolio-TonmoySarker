@@ -13,20 +13,28 @@ export const metadata = {
 export default async function DashboardPage() {
   const session = await auth();
 
-  // Fetch counts parallelly
-  const [
-    [projectsCount],
-    [skillsCount],
-    [unreadMessagesCount],
-    [photosCount],
-    recentMessages
-  ] = await Promise.all([
-    db.select({ value: count() }).from(projects),
-    db.select({ value: count() }).from(skills),
-    db.select({ value: count() }).from(contactMessages).where(eq(contactMessages.isRead, false)),
-    db.select({ value: count() }).from(photos),
-    db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt)).limit(5)
-  ]);
+  let projectsCount = { value: 0 };
+  let skillsCount = { value: 0 };
+  let unreadMessagesCount = { value: 0 };
+  let photosCount = { value: 0 };
+  let recentMessages: (typeof contactMessages.$inferSelect)[] = [];
+
+  try {
+    const results = await Promise.all([
+      db.select({ value: count() }).from(projects),
+      db.select({ value: count() }).from(skills),
+      db.select({ value: count() }).from(contactMessages).where(eq(contactMessages.isRead, false)),
+      db.select({ value: count() }).from(photos),
+      db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt)).limit(5),
+    ]);
+    projectsCount = results[0][0] || { value: 0 };
+    skillsCount = results[1][0] || { value: 0 };
+    unreadMessagesCount = results[2][0] || { value: 0 };
+    photosCount = results[3][0] || { value: 0 };
+    recentMessages = results[4] || [];
+  } catch (error) {
+    console.error("Failed to load dashboard metrics:", error);
+  }
 
   return (
     <div className="space-y-8">

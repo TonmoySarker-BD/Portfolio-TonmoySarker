@@ -1,12 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { projectSchema } from "@/lib/validations";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { createProject } from "@/actions/projects";
 
 export default function NewProjectPage() {
   const router = useRouter();
@@ -16,6 +18,8 @@ export default function NewProjectPage() {
 
   
   
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   // Auto-generate slug
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -23,17 +27,23 @@ export default function NewProjectPage() {
     setValue("slug", val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''));
   };
 
-  const onSubmit = async (data: Record<string, unknown> /* TODO: type */) => {
+  const onSubmit = async (data: Record<string, unknown>) => {
+    setIsSubmitting(true);
     try {
-      // Convert techStack string to array if needed, handled in form parsing or action
       if (typeof data.techStack === 'string') {
-        data.techStack = data.techStack.split(',').map((s: string) => s.trim());
+        data.techStack = data.techStack.split(',').map((s: string) => s.trim()).filter(Boolean);
       }
-      // await createProject(data);
-      toast.success("Project created successfully");
-      router.push('/dashboard/projects');
+      const res = await createProject(data);
+      if (res.success) {
+        toast.success("Project created successfully");
+        router.push('/dashboard/projects');
+      } else {
+        toast.error(res.error || "Failed to create project");
+      }
     } catch {
       toast.error("Failed to create project");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -44,9 +54,13 @@ export default function NewProjectPage() {
           <Link href="/dashboard/projects" className="text-muted-foreground hover:text-foreground"><ArrowLeft className="w-5 h-5" /></Link>
           <h1 className="text-3xl font-bold tracking-tight">New Project</h1>
         </div>
-        <button onClick={handleSubmit(onSubmit)} className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-10 py-2 px-4">
-          <Save className="w-4 h-4 mr-2" />
-          Save Project
+        <button
+          onClick={handleSubmit(onSubmit)}
+          disabled={isSubmitting}
+          className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-10 py-2 px-4 disabled:opacity-50"
+        >
+          {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+          {isSubmitting ? "Saving..." : "Save Project"}
         </button>
       </div>
 
