@@ -15,7 +15,7 @@ export default async function ContactPage() {
 
   return (
     <div className="pt-24 pb-20">
-      <div className="container px-4 md:px-6">
+      <div className="container mx-auto px-4 md:px-6">
         <SectionHeading title="Get In Touch" subtitle="Let&apos;s work together!" />
         
         <div className="mt-16 grid md:grid-cols-5 gap-12 max-w-6xl mx-auto">
