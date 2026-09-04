@@ -5,10 +5,38 @@ import Image from "next/image";
 
 export async function SkillsSection() {
   const skillsResult = await getSkillsByCategory();
-  const groupedData = skillsResult.success && skillsResult.data ? skillsResult.data : [];
+  const rawData = skillsResult.success && skillsResult.data ? skillsResult.data : [];
+
+  const fallbackData = [
+    {
+      category: { id: "1", name: "Frontend", description: "Client-side & UI architecture", image: "", sortOrder: 1 },
+      skills: [
+        { id: "s1", categoryId: "1", name: "React", description: "UI Library", logoUrl: "", proficiency: 90, sortOrder: 1 },
+        { id: "s2", categoryId: "1", name: "Next.js", description: "React Framework", logoUrl: "", proficiency: 85, sortOrder: 2 },
+        { id: "s3", categoryId: "1", name: "TypeScript", description: "Static Typing", logoUrl: "", proficiency: 85, sortOrder: 3 },
+        { id: "s4", categoryId: "1", name: "Tailwind CSS", description: "Utility CSS", logoUrl: "", proficiency: 90, sortOrder: 4 },
+      ]
+    },
+    {
+      category: { id: "2", name: "Backend", description: "Server-side runtimes & RESTful APIs", image: "", sortOrder: 2 },
+      skills: [
+        { id: "s5", categoryId: "2", name: "Node.js", description: "JS Runtime", logoUrl: "", proficiency: 88, sortOrder: 1 },
+        { id: "s6", categoryId: "2", name: "Express.js", description: "Web Framework", logoUrl: "", proficiency: 85, sortOrder: 2 },
+      ]
+    },
+    {
+      category: { id: "3", name: "Database", description: "Relational & NoSQL database management", image: "", sortOrder: 3 },
+      skills: [
+        { id: "s7", categoryId: "3", name: "PostgreSQL", description: "Relational DB", logoUrl: "", proficiency: 82, sortOrder: 1 },
+        { id: "s8", categoryId: "3", name: "MongoDB", description: "NoSQL DB", logoUrl: "", proficiency: 85, sortOrder: 2 },
+      ]
+    }
+  ];
+
+  const groupedData = rawData.length > 0 ? rawData : fallbackData;
 
   if (groupedData.length === 0) {
-    return null; // Don't render section if there are no categories
+    return null; // Should not happen with fallback
   }
 
   return (
