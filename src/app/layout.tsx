@@ -2,58 +2,68 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+import { getSetting } from "@/actions/settings";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
-export const metadata: Metadata = {
-  title: {
-    template: "%s | Tonmoy Sarker",
-    default: "Tonmoy Sarker | Software Programmer",
-  },
-  description: "Portfolio of Tonmoy Sarker, Software Programmer at Cansoft Technology based in Bogura, Bangladesh.",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://tonmoysarker.com",
-    siteName: "Tonmoy Sarker",
-    title: "Tonmoy Sarker | Software Programmer",
-    description: "Portfolio of Tonmoy Sarker, Software Programmer at Cansoft Technology based in Bogura, Bangladesh.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Tonmoy Sarker | Software Programmer",
-    description: "Portfolio of Tonmoy Sarker, Software Programmer at Cansoft Technology.",
-    creator: "@tonmoysarkerbd",
-  },
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const faviconResult = await getSetting("faviconUrl");
+  const faviconUrl = faviconResult.success && faviconResult.data ? faviconResult.data : null;
+
+  return {
+    title: {
+      template: "%s | Tonmoy Sarker",
+      default: "Tonmoy Sarker | Software Programmer",
+    },
+    description:
+      "Portfolio of Tonmoy Sarker, Software Programmer at Cansoft Technology based in Bogura, Bangladesh.",
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: "https://tonmoysarker.com",
+      siteName: "Tonmoy Sarker",
+      title: "Tonmoy Sarker | Software Programmer",
+      description:
+        "Portfolio of Tonmoy Sarker, Software Programmer at Cansoft Technology based in Bogura, Bangladesh.",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Tonmoy Sarker | Software Programmer",
+      description:
+        "Portfolio of Tonmoy Sarker, Software Programmer at Cansoft Technology.",
+      creator: "@tonmoysarkerbd",
+    },
+    icons: {
+      // Use the DB-stored URL if set, otherwise fall back to the logo in /public
+      icon: faviconUrl ?? "/TonmoySarkerlogo.png",
+      apple: faviconUrl ?? "/TonmoySarkerlogo.png",
+    },
+  };
+}
 
 const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
-  "name": "Tonmoy Sarker",
-  "jobTitle": "Software Programmer",
-  "worksFor": {
+  name: "Tonmoy Sarker",
+  jobTitle: "Software Programmer",
+  worksFor: {
     "@type": "Organization",
-    "name": "Cansoft Technology"
+    name: "Cansoft Technology",
   },
-  "url": "https://tonmoysarker.com",
-  "sameAs": [
+  url: "https://tonmoysarker.com",
+  sameAs: [
     "https://github.com/TonmoySarker-BD",
     "https://linkedin.com/in/tonmoysarkerbd",
     "https://twitter.com/tonmoysarkerbd",
-    "https://facebook.com/tonmoysarkerbd"
+    "https://facebook.com/tonmoysarkerbd",
   ],
-  "address": {
+  address: {
     "@type": "PostalAddress",
-    "addressLocality": "Bogura",
-    "addressRegion": "Rajshahi",
-    "addressCountry": "Bangladesh"
-  }
+    addressLocality: "Bogura",
+    addressRegion: "Rajshahi",
+    addressCountry: "Bangladesh",
+  },
 };
 
 export default function RootLayout({
@@ -76,3 +86,4 @@ export default function RootLayout({
     </html>
   );
 }
+
