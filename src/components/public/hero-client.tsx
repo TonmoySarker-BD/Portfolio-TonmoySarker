@@ -22,13 +22,13 @@ const orbitTechs = [
 
 // Ring definitions — radius in px from avatar centre, duration in seconds
 const rings = [
-  { radius: 108, duration: 16, dir:  1 },
-  { radius: 160, duration: 26, dir: -1 },
-  { radius: 212, duration: 38, dir:  1 },
+  { radius: 150, duration: 16, dir:  1 },
+  { radius: 200, duration: 26, dir: -1 },
+  { radius: 250, duration: 38, dir:  1 },
 ];
 
 // Orbit container must fit the largest ring + planet half-size (36/2 = 18px)
-const ORBIT_SIZE = (rings[rings.length - 1].radius + 26) * 2; // ≈480px
+const ORBIT_SIZE = (rings[rings.length - 1].radius + 26) * 2; // ≈572px
 
 interface HeroClientProps {
   name: string;
@@ -52,11 +52,11 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
           backgroundSize: "28px 28px",
         }}
       />
-      <div className="absolute inset-0 z-0 bg-gradient-to-b from-background/70 via-transparent to-background pointer-events-none" />
-      <div className="absolute inset-0 z-0 bg-gradient-to-r from-background via-background/10 to-background/60 pointer-events-none" />
+      <div className="absolute inset-0 z-0 bg-linear-to-b from-background/70 via-transparent to-background pointer-events-none" />
+      <div className="absolute inset-0 z-0 bg-linear-to-r from-background via-background/10 to-background/60 pointer-events-none" />
 
       {/* ── Glow blobs ── */}
-      <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[140px] z-0 pointer-events-none" />
+      <div className="absolute top-1/3 left-1/3 w-125 h-125 bg-primary/10 rounded-full blur-[140px] z-0 pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/8 rounded-full blur-[100px] z-0 pointer-events-none" />
 
       {/* ── Main content ── */}
@@ -144,11 +144,11 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
           </div>
 
           {/* ──────── RIGHT ORBIT (40%) ──────── */}
-          <div className="w-full lg:w-[40%] flex items-center justify-center">
+          <div className="w-full lg:w-[40%] flex items-center justify-center mt-10 lg:mt-0 xl:scale-110 2xl:scale-125 transition-transform duration-500 origin-center">
             {/* Outer container — exact size to hold all rings */}
             <div
-              className="relative shrink-0"
-              style={{ width: ORBIT_SIZE, height: ORBIT_SIZE, maxWidth: "90vw", maxHeight: "90vw" }}
+              className="relative shrink-0 flex items-center justify-center"
+              style={{ width: ORBIT_SIZE, height: ORBIT_SIZE, maxWidth: "100%", maxHeight: "100vw" }}
             >
               {/* ── Ring trace circles ── */}
               {rings.map((ring, i) => (
@@ -186,10 +186,8 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
                 {/* Pulse glow */}
                 <div className="absolute -inset-4 rounded-full bg-primary/15 blur-2xl animate-pulse" />
-                {/* Soft ring halo */}
-                <div className="absolute -inset-2 rounded-full border border-primary/20" />
                 {/* Avatar */}
-                <div className="relative w-56 h-56 rounded-full border-[3px] border-primary/50 shadow-2xl shadow-primary/20 overflow-hidden bg-muted">
+                <div className="relative w-64 h-64 rounded-full border border-primary/50 shadow-2xl shadow-primary/20 overflow-hidden bg-muted">
                   {avatarUrl ? (
                     <Image
                       src={avatarUrl}
@@ -213,7 +211,7 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
       </div>
 
       {/* Bottom section fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-background to-transparent z-10 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 right-0 h-28 bg-linear-to-t from-background to-transparent z-10 pointer-events-none" />
     </section>
   );
 }
@@ -241,9 +239,9 @@ function OrbitPlanet({
   const counterAnim  = clockwise ? "counter-orbit-cw" : "counter-orbit-ccw";
 
   return (
-    /* Zero-size pivot at the orbit centre */
+    /* Zero-size pivot at the orbit centre. z-30 ensures planets render over the z-20 avatar */
     <div
-      className="absolute top-1/2 left-1/2"
+      className="absolute top-1/2 left-1/2 z-30"
       style={{
         width: 0,
         height: 0,
@@ -263,7 +261,7 @@ function OrbitPlanet({
         }}
       >
         <div
-          className="w-9 h-9 rounded-xl bg-background/95 border border-border shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-default"
+          className="w-10 h-10 rounded-xl bg-background/95 border border-border shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-default"
           title={name}
         >
           <TechIcon name={name} className="w-5 h-5" />

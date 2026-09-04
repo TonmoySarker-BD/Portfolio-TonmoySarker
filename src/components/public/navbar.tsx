@@ -151,7 +151,7 @@ export function Navbar() {
       </nav>
 
       {/* ════════════ BOTTOM ICON NAV (MOBILE ONLY) ════════════ */}
-      <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[400px]">
+      <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-100">
         <nav 
           style={bottomNavStyle}
           className="rounded-full p-2 flex items-center justify-between overflow-x-auto no-scrollbar gap-1"
@@ -165,7 +165,7 @@ export function Navbar() {
                 key={link.name}
                 href={link.href}
                 aria-label={link.name}
-                className="relative w-11 h-11 rounded-full flex-shrink-0 z-10 flex items-center justify-center outline-none touch-manipulation"
+                className="relative w-11 h-11 rounded-full shrink-0 z-10 flex items-center justify-center outline-none touch-manipulation"
               >
                 {active && (
                   <motion.div

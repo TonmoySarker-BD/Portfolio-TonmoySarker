@@ -1,20 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { profileSchema } from "@/lib/validations";
 import { toast } from "sonner";
-import { Save, Loader2 } from "lucide-react";
+import { Save, Loader2, ImageIcon } from "lucide-react";
 import { getProfile, updateProfile } from "@/actions/profile";
+import { MediaPickerDrawer } from "@/components/dashboard/media-picker-drawer";
 
 export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(profileSchema),
   });
+
+  const avatarUrl = watch("avatarUrl");
 
   useEffect(() => {
     let mounted = true;
@@ -26,6 +31,7 @@ export default function ProfilePage() {
             name: p.name || "",
             title: p.title || "",
             bio: p.bio || "",
+            avatarUrl: p.avatarUrl || "",
             email: p.email || "",
             phone: p.phone || "",
             location: p.location || "",
@@ -101,6 +107,37 @@ export default function ProfilePage() {
           </div>
         </div>
 
+        <div className="space-y-3 pt-2">
+          <label className="text-sm font-medium leading-none">Profile Image (Avatar)</label>
+          <div className="flex items-start gap-4">
+            <div className="relative w-24 h-24 rounded-full border overflow-hidden bg-muted flex items-center justify-center shrink-0">
+              {avatarUrl ? (
+                <Image src={avatarUrl} alt="Avatar" fill className="object-cover" unoptimized />
+              ) : (
+                <ImageIcon className="w-8 h-8 text-muted-foreground/50" />
+              )}
+            </div>
+            <div className="space-y-2 flex-1">
+              <div className="flex gap-2">
+                <input
+                  {...register("avatarUrl")}
+                  placeholder="https://..."
+                  className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsMediaPickerOpen(true)}
+                  className="inline-flex items-center justify-center rounded-md text-sm font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 whitespace-nowrap"
+                >
+                  <ImageIcon className="w-4 h-4 mr-2" />
+                  Select
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">Used in the hero section.</p>
+            </div>
+          </div>
+        </div>
+
         <div className="space-y-2">
           <label className="text-sm font-medium leading-none">Bio</label>
           <textarea
@@ -162,6 +199,15 @@ export default function ProfilePage() {
           </div>
         </div>
       </form>
+
+      <MediaPickerDrawer
+        open={isMediaPickerOpen}
+        onClose={() => setIsMediaPickerOpen(false)}
+        onSelect={(url) => {
+          setValue("avatarUrl", url, { shouldDirty: true });
+          setIsMediaPickerOpen(false);
+        }}
+      />
     </div>
   );
 }
