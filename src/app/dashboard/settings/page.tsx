@@ -102,56 +102,91 @@ export default function SettingsPage() {
       <form className="space-y-6">
         {/* ── FAVICON ── */}
         <section className="bg-card border border-border/70 rounded-2xl p-6 space-y-5">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <ImageIcon className="w-4 h-4 text-primary" />
-            <span>Favicon &amp; Site Icon</span>
+          {/* Header row */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+                <ImageIcon className="w-4 h-4 text-primary" />
+              </div>
+              <span className="text-sm font-semibold">Favicon &amp; Site Icon</span>
+            </div>
+            {faviconUrl && (
+              <button
+                type="button"
+                onClick={clearFavicon}
+                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors"
+              >
+                <X size={12} />
+                Remove
+              </button>
+            )}
           </div>
-          <p className="text-xs text-muted-foreground -mt-2">
-            Pick any image from your Media Library to use as the browser tab icon.
-            Recommended: 32×32 or 64×64 PNG/ICO. Falls back to{" "}
-            <code className="font-mono text-[11px] bg-muted px-1 py-0.5 rounded">/TonmoySarkerlogo.png</code>{" "}
-            if not set.
-          </p>
 
           {/* URL stored in form for onSubmit */}
           <input type="hidden" {...register("faviconUrl")} />
 
-          <div className="flex items-center gap-5 flex-wrap">
-            {/* Preview */}
-            <div className="relative w-20 h-20 rounded-xl border-2 border-dashed border-border/60 bg-muted/30 flex items-center justify-center shrink-0 overflow-hidden">
-              {faviconUrl ? (
-                <>
-                  <Image src={faviconUrl} alt="Favicon preview" fill unoptimized className="object-contain p-2" />
-                  <button
-                    type="button"
-                    onClick={clearFavicon}
-                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-white flex items-center justify-center shadow-sm hover:bg-destructive/80 transition-colors"
-                    title="Clear favicon"
-                  >
-                    <X size={11} />
-                  </button>
-                </>
-              ) : (
-                <ImageIcon className="w-7 h-7 text-muted-foreground/40" />
-              )}
+          {/* Main card */}
+          <div className="flex gap-4 p-4 rounded-xl bg-muted/30 border border-border/50">
+
+            {/* Preview — browser tab mockup */}
+            <div className="shrink-0 flex flex-col items-center gap-2">
+              {/* Browser tab simulation */}
+              <div className="w-36 bg-background border border-border rounded-t-lg overflow-hidden shadow-sm">
+                <div className="flex items-center gap-1.5 px-2 py-1.5 bg-muted/60 border-b border-border">
+                  <div className="relative w-3.5 h-3.5 rounded-sm overflow-hidden bg-muted shrink-0">
+                    {faviconUrl ? (
+                      <Image src={faviconUrl} alt="favicon" fill unoptimized className="object-contain" />
+                    ) : (
+                      <div className="w-full h-full bg-border/60 rounded-sm" />
+                    )}
+                  </div>
+                  <span className="text-[9px] text-muted-foreground truncate font-medium">
+                    Tonmoy Sarker
+                  </span>
+                </div>
+                <div className="h-8 flex items-center justify-center">
+                  <span className="text-[9px] text-muted-foreground/50">tonmoysarker.com</span>
+                </div>
+              </div>
+              <span className="text-[10px] text-muted-foreground">Preview</span>
             </div>
 
-            {/* Picker button */}
-            <div className="flex flex-col gap-2">
+            {/* Right — icon preview + actions */}
+            <div className="flex-1 flex flex-col gap-3">
+              {/* Large icon preview */}
+              <div className="flex items-center gap-3">
+                <div className="relative w-14 h-14 rounded-xl border-2 border-dashed border-border bg-background flex items-center justify-center overflow-hidden shrink-0">
+                  {faviconUrl ? (
+                    <Image src={faviconUrl} alt="Favicon" fill unoptimized className="object-contain p-1.5" />
+                  ) : (
+                    <ImageIcon className="w-6 h-6 text-muted-foreground/30" />
+                  )}
+                </div>
+                <div>
+                  <p className="text-sm font-medium">
+                    {faviconUrl ? "Favicon set" : "No favicon set"}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {faviconUrl
+                      ? faviconUrl.split('/').pop()
+                      : "Using /TonmoySarkerlogo.png as default"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Pick button */}
               <button
                 type="button"
                 onClick={() => setPickerOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border/70 bg-background hover:bg-muted/40 text-sm font-medium transition-colors"
+                className="inline-flex w-fit items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors shadow-sm"
               >
-                <FolderOpen size={15} className="text-primary" />
-                Choose from Media Library
+                <FolderOpen size={14} />
+                {faviconUrl ? "Change from Media Library" : "Choose from Media Library"}
               </button>
 
-              {faviconUrl ? (
-                <p className="text-[11px] text-muted-foreground break-all max-w-xs">{faviconUrl}</p>
-              ) : (
-                <p className="text-[11px] text-muted-foreground">No favicon set — using default logo</p>
-              )}
+              <p className="text-[10px] text-muted-foreground">
+                Recommended: PNG or ICO, 32×32 px or 64×64 px
+              </p>
             </div>
           </div>
         </section>
