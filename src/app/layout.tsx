@@ -66,14 +66,25 @@ const personSchema = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Fetch directly in the layout so the <link> tag is always in the HTML,
+  // bypassing any metadata caching. Falls back to the logo in /public.
+  const faviconResult = await getSetting("faviconUrl");
+  const faviconHref =
+    faviconResult.success && faviconResult.data
+      ? faviconResult.data
+      : "/TonmoySarkerlogo.png";
+
   return (
     <html lang="en">
       <head>
+        {/* Dynamic favicon — injected directly so it always reflects the DB value */}
+        <link rel="icon" href={faviconHref} />
+        <link rel="apple-touch-icon" href={faviconHref} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
@@ -86,4 +97,3 @@ export default function RootLayout({
     </html>
   );
 }
-
