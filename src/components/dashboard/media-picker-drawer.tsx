@@ -81,7 +81,14 @@ export function MediaPickerDrawer({
   }, [tab]);
 
   useEffect(() => {
-    if (open) { setSelected(null); fetchMedia(); }
+    if (!open) return;
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      setSelected(null);
+      void fetchMedia();
+    });
+    return () => { cancelled = true; };
   }, [open, fetchMedia]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {

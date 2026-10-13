@@ -44,7 +44,7 @@ export function Navbar() {
 
   /* ── Section active via IntersectionObserver (homepage only) ── */
   useEffect(() => {
-    if (!isHome) { setActiveHash(""); return; }
+    if (!isHome) return; // isActive() already ignores activeHash off the homepage
     const ids = navLinks.map((l) => l.href.replace("/#", ""));
     const obs: IntersectionObserver[] = [];
 

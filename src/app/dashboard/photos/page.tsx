@@ -41,7 +41,6 @@ export default function MediaLibraryPage() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'all' | 'photos' | 'files'>('all');
-  const [uploadFolder, setUploadFolder] = useState<'photos' | 'files'>('photos');
 
   const photoInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -61,7 +60,11 @@ export default function MediaLibraryPage() {
     }
   }, [tab]);
 
-  useEffect(() => { fetchMedia(); }, [fetchMedia]);
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.resolve().then(() => { if (!cancelled) void fetchMedia(); });
+    return () => { cancelled = true; };
+  }, [fetchMedia]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>, folder: 'photos' | 'files') => {
     const file = e.target.files?.[0];
@@ -187,7 +190,7 @@ export default function MediaLibraryPage() {
         </div>
 
         {/* Search */}
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
+        <div className="relative flex-1 min-w-50 max-w-sm">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             value={search}
