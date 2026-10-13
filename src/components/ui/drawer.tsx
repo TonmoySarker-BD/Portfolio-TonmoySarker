@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+
+const noopSubscribe = () => () => {};
 
 interface DrawerProps {
   /** Whether the drawer is open */
@@ -57,9 +59,7 @@ export function Drawer({
   footer,
   width = 'md:w-[680px]',
 }: DrawerProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => { setMounted(true); }, []);
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   // Close on Escape
   useEffect(() => {

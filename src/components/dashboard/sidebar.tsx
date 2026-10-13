@@ -27,15 +27,16 @@ const navItems = [
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
-export default function Sidebar(_props: SidebarProps) {
+export default function Sidebar(props: SidebarProps) {
+  void props; // reserved for future use (e.g. showing user info)
   const pathname = usePathname();
 
   return (
-    <aside className="flex flex-col h-full bg-[var(--sidebar-background)] text-[var(--sidebar-foreground)] border-r border-[var(--sidebar-border)] shadow-sm">
+    <aside className="flex flex-col h-full bg-sidebar-background text-sidebar-foreground border-r border-sidebar-border shadow-sm">
       {/* Brand / Logo */}
-      <div className="h-16 flex items-center px-6 border-b border-[var(--sidebar-border)]">
+      <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
         <Link href="/dashboard" className="flex items-center gap-3 group">
-          <div className="w-8 h-8 rounded-lg bg-[var(--sidebar-primary)] text-[var(--sidebar-primary-foreground)] flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-lg bg-sidebar-primary text-sidebar-primary-foreground flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
             TS
           </div>
           <span className="font-semibold text-lg tracking-tight">Tonmoy</span>
@@ -52,11 +53,11 @@ export default function Sidebar(_props: SidebarProps) {
               href={item.href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
                 isActive 
-                  ? 'bg-[var(--sidebar-accent)] text-[var(--sidebar-accent-foreground)]' 
-                  : 'text-[var(--sidebar-foreground)] hover:bg-[var(--sidebar-accent)]/50 hover:text-[var(--sidebar-accent-foreground)]'
+                  ? 'bg-sidebar-accent text-sidebar-accent-foreground' 
+                  : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
               }`}
             >
-              <item.icon className={`w-4 h-4 ${isActive ? 'text-[var(--sidebar-primary)]' : 'text-muted-foreground'}`} />
+              <item.icon className={`w-4 h-4 ${isActive ? 'text-sidebar-primary' : 'text-muted-foreground'}`} />
               {item.label}
             </Link>
           );
@@ -64,12 +65,12 @@ export default function Sidebar(_props: SidebarProps) {
       </div>
 
       {/* Bottom Actions */}
-      <div className="p-4 border-t border-[var(--sidebar-border)] space-y-2">
+      <div className="p-4 border-t border-sidebar-border space-y-2">
         <Link 
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-[var(--sidebar-accent)]/50 hover:text-[var(--sidebar-accent-foreground)] transition-colors"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground transition-colors"
         >
           <ExternalLink className="w-4 h-4" />
           View Portfolio

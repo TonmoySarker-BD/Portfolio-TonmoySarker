@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { profileSchema } from "@/lib/validations";
 import { toast } from "sonner";
@@ -16,11 +16,11 @@ export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
 
-  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm({
+  const { register, handleSubmit, reset, control, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(profileSchema),
   });
 
-  const formValues = watch();
+  const formValues = useWatch({ control });
 
   useEffect(() => {
     let mounted = true;
@@ -67,7 +67,7 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center min-h-[400px]">
+      <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center min-h-100">
         <Loader2 className="w-8 h-8 animate-spin mb-4 text-primary" />
         <p className="font-medium tracking-wide">Loading profile...</p>
       </div>
@@ -179,7 +179,7 @@ export default function ProfilePage() {
                 <div className="absolute -inset-4 border border-primary/20 rounded-full border-dashed" style={{ animation: "spin 20s linear infinite" }} />
                 <div className="absolute -inset-1 border border-primary/30 rounded-full" />
                 
-                <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-[4px] border-background shadow-2xl bg-muted flex items-center justify-center">
+                <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-background shadow-2xl bg-muted flex items-center justify-center">
                   {formValues.avatarUrl ? (
                     <Image src={formValues.avatarUrl} alt="Avatar" fill className="object-cover" unoptimized priority />
                   ) : (
@@ -282,7 +282,7 @@ export default function ProfilePage() {
               <label className="text-sm font-semibold text-foreground">About Me (Bio)</label>
               <textarea
                 {...register("bio")}
-                className="flex min-h-[140px] w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all resize-y"
+                className="flex min-h-35 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all resize-y"
                 placeholder="Write a brief introduction about yourself..."
               />
             </div>
