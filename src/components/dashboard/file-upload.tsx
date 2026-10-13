@@ -5,7 +5,7 @@ import { UploadCloud, File, X, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 
 interface FileUploadProps {
-  folder: 'photos' | 'projects' | 'resume' | 'avatars';
+  folder: 'photos' | 'files';
   accept?: string;
   maxSize?: number; // in MB
   onUploadComplete: (url: string) => void;

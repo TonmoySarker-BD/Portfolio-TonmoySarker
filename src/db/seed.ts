@@ -4,7 +4,7 @@ import * as schema from './schema';
 import bcrypt from 'bcryptjs';
 
 // Load env
-import 'dotenv/config'; // or use process.env directly if running with tsx
+// Node 24 will handle env loading directly via --env-file=.env
 
 const sql = neon(process.env.DATABASE_URL!);
 const db = drizzle(sql, { schema });
@@ -38,31 +38,45 @@ async function seed() {
   }).onConflictDoNothing();
   console.log('✅ Profile seeded');
 
-  // 3. Seed skills
+  // 3. Seed skill categories and skills
+  const categories = [
+    { name: 'Frontend', description: 'Client-side & UI architecture', sortOrder: 1 },
+    { name: 'Backend', description: 'Server-side runtimes & RESTful APIs', sortOrder: 2 },
+    { name: 'Database', description: 'Relational & NoSQL database management', sortOrder: 3 },
+    { name: 'Tools', description: 'Development tooling, CI/CD & Cloud', sortOrder: 4 },
+  ];
+  
+  const insertedCategories = await db.insert(schema.skillCategories).values(categories).returning();
+  
+  const catMap = insertedCategories.reduce((acc, cat) => {
+    acc[cat.name] = cat.id;
+    return acc;
+  }, {} as Record<string, string>);
+
   const skillsData = [
     // Frontend
-    { name: 'React', icon: 'react', category: 'Frontend', proficiency: 90, sortOrder: 1 },
-    { name: 'Next.js', icon: 'nextjs', category: 'Frontend', proficiency: 85, sortOrder: 2 },
-    { name: 'TypeScript', icon: 'typescript', category: 'Frontend', proficiency: 85, sortOrder: 3 },
-    { name: 'Tailwind CSS', icon: 'tailwindcss', category: 'Frontend', proficiency: 90, sortOrder: 4 },
-    { name: 'HTML/CSS', icon: 'html', category: 'Frontend', proficiency: 95, sortOrder: 5 },
+    { name: 'React', categoryId: catMap['Frontend'], logoUrl: '', proficiency: 90, sortOrder: 1 },
+    { name: 'Next.js', categoryId: catMap['Frontend'], logoUrl: '', proficiency: 85, sortOrder: 2 },
+    { name: 'TypeScript', categoryId: catMap['Frontend'], logoUrl: '', proficiency: 85, sortOrder: 3 },
+    { name: 'Tailwind CSS', categoryId: catMap['Frontend'], logoUrl: '', proficiency: 90, sortOrder: 4 },
+    { name: 'HTML/CSS', categoryId: catMap['Frontend'], logoUrl: '', proficiency: 95, sortOrder: 5 },
     // Backend
-    { name: 'Node.js', icon: 'nodejs', category: 'Backend', proficiency: 88, sortOrder: 1 },
-    { name: 'Express.js', icon: 'express', category: 'Backend', proficiency: 85, sortOrder: 2 },
-    { name: 'Nest.js', icon: 'nestjs', category: 'Backend', proficiency: 75, sortOrder: 3 },
-    { name: 'REST API', icon: 'api', category: 'Backend', proficiency: 90, sortOrder: 4 },
+    { name: 'Node.js', categoryId: catMap['Backend'], logoUrl: '', proficiency: 88, sortOrder: 1 },
+    { name: 'Express.js', categoryId: catMap['Backend'], logoUrl: '', proficiency: 85, sortOrder: 2 },
+    { name: 'Nest.js', categoryId: catMap['Backend'], logoUrl: '', proficiency: 75, sortOrder: 3 },
+    { name: 'REST API', categoryId: catMap['Backend'], logoUrl: '', proficiency: 90, sortOrder: 4 },
     // Database
-    { name: 'PostgreSQL', icon: 'postgresql', category: 'Database', proficiency: 82, sortOrder: 1 },
-    { name: 'MongoDB', icon: 'mongodb', category: 'Database', proficiency: 85, sortOrder: 2 },
-    { name: 'Mongoose', icon: 'mongoose', category: 'Database', proficiency: 83, sortOrder: 3 },
-    { name: 'Firebase', icon: 'firebase', category: 'Database', proficiency: 78, sortOrder: 4 },
+    { name: 'PostgreSQL', categoryId: catMap['Database'], logoUrl: '', proficiency: 82, sortOrder: 1 },
+    { name: 'MongoDB', categoryId: catMap['Database'], logoUrl: '', proficiency: 85, sortOrder: 2 },
+    { name: 'Mongoose', categoryId: catMap['Database'], logoUrl: '', proficiency: 83, sortOrder: 3 },
+    { name: 'Firebase', categoryId: catMap['Database'], logoUrl: '', proficiency: 78, sortOrder: 4 },
     // Tools
-    { name: 'Git', icon: 'git', category: 'Tools', proficiency: 88, sortOrder: 1 },
-    { name: 'Docker', icon: 'docker', category: 'Tools', proficiency: 70, sortOrder: 2 },
-    { name: 'VS Code', icon: 'vscode', category: 'Tools', proficiency: 95, sortOrder: 3 },
-    { name: 'Linux', icon: 'linux', category: 'Tools', proficiency: 75, sortOrder: 4 },
+    { name: 'Git', categoryId: catMap['Tools'], logoUrl: '', proficiency: 88, sortOrder: 1 },
+    { name: 'Docker', categoryId: catMap['Tools'], logoUrl: '', proficiency: 70, sortOrder: 2 },
+    { name: 'VS Code', categoryId: catMap['Tools'], logoUrl: '', proficiency: 95, sortOrder: 3 },
+    { name: 'Linux', categoryId: catMap['Tools'], logoUrl: '', proficiency: 75, sortOrder: 4 },
   ];
-  await db.insert(schema.skills).values(skillsData).onConflictDoNothing();
+  await db.insert(schema.skills).values(skillsData);
   console.log('✅ Skills seeded');
 
   // 4. Seed experience

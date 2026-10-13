@@ -82,11 +82,20 @@ export const projects = pgTable('projects', {
   updatedAt: timestamp('updatedAt', { mode: 'date' }).defaultNow(),
 });
 
-export const skills = pgTable('skills', {
+export const skillCategories = pgTable('skillCategories', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: varchar('name', { length: 100 }).notNull(),
-  icon: varchar('icon', { length: 100 }),
-  category: varchar('category', { length: 50 }).notNull(), // 'Frontend', 'Backend', 'Database', 'Tools'
+  description: text('description'),
+  image: text('image'), // category image
+  sortOrder: integer('sortOrder').default(0),
+});
+
+export const skills = pgTable('skills', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  categoryId: uuid('categoryId').references(() => skillCategories.id, { onDelete: 'cascade' }).notNull(),
+  name: varchar('name', { length: 100 }).notNull(),
+  description: text('description'),
+  logoUrl: text('logoUrl'), // URL to skill logo/icon
   proficiency: integer('proficiency').default(80),
   sortOrder: integer('sortOrder').default(0),
 });

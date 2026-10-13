@@ -2,92 +2,125 @@ import Image from "next/image";
 import Link from "next/link";
 import { getProfile } from "@/actions/profile";
 import { SectionHeading } from "./section-heading";
-import { MapPin, Github, Linkedin, Twitter, Facebook } from "lucide-react";
+import { MapPin, Github, Linkedin, Twitter, Facebook, Code2, Briefcase, GraduationCap } from "lucide-react";
 
 export async function About() {
   const result = await getProfile();
   const profile = result.success ? result.data : null;
 
   return (
-    <section id="about" className="py-20 bg-muted/30">
-      <div className="container px-4 md:px-6">
-        <SectionHeading title="About Me" subtitle="Get to know me better" />
-        
-        <div className="mt-12 grid md:grid-cols-2 gap-12 items-center max-w-5xl mx-auto">
-          <div className="relative aspect-square max-w-md mx-auto md:mx-0 w-full rounded-2xl overflow-hidden border bg-card">
-            <Image
-              src={profile?.avatarUrl || "/placeholder-avatar.jpg"}
-              alt={profile?.name || "Tonmoy Sarker"}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 50vw"
-              priority
-            />
-          </div>
-          
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <h3 className="text-2xl font-bold">Hello, I&apos;m {profile?.name || "Tonmoy Sarker"}</h3>
-              <p className="text-primary font-medium">{profile?.title || "Software Programmer at Cansoft Technology"}</p>
+    <section id="about" className="py-24 bg-muted/30 border-y border-border/50">
+      <div className="container mx-auto px-4 md:px-6">
+        <SectionHeading
+          eyebrow="Biography"
+          title="About Me"
+          subtitle="A quick introduction into my background, technical passion, and approach."
+        />
+
+        <div className="mt-14 grid md:grid-cols-12 gap-12 items-center max-w-5xl mx-auto">
+          {/* Avatar / Visual Card */}
+          <div className="md:col-span-5">
+            <div className="relative aspect-square max-w-sm mx-auto w-full rounded-2xl overflow-hidden border bg-card shadow-sm group">
+              {profile?.avatarUrl ? (
+                <Image
+                  src={profile.avatarUrl}
+                  alt={profile?.name || "Tonmoy Sarker"}
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  sizes="(max-width: 768px) 100vw, 400px"
+                  priority
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary p-8 text-center">
+                  <div className="w-24 h-24 rounded-full bg-primary/20 text-primary flex items-center justify-center text-3xl font-bold font-mono shadow-inner mb-4">
+                    TS
+                  </div>
+                  <h4 className="font-semibold text-lg text-foreground">{profile?.name || "Tonmoy Sarker"}</h4>
+                  <p className="text-xs text-muted-foreground mt-1">{profile?.title || "Software Programmer"}</p>
+                </div>
+              )}
             </div>
-            
-            <div className="prose prose-neutral max-w-none text-muted-foreground">
-              <p>
-                {profile?.bio || 
-                "I am a passionate Software Programmer based in Bangladesh. I specialize in building robust, scalable web applications using modern technologies like Next.js, Node.js, and PostgreSQL. With a keen eye for detail and a drive for continuous learning, I strive to create software that not only works flawlessly but also provides an intuitive user experience."}
+          </div>
+
+          {/* Description Content */}
+          <div className="md:col-span-7 space-y-6">
+            <div className="space-y-2">
+              <h3 className="text-2xl font-bold tracking-tight text-foreground">
+                Hello, I&apos;m {profile?.name || "Tonmoy Sarker"}
+              </h3>
+              <p className="text-primary font-medium text-base">
+                {profile?.title || "Software Programmer at Cansoft Technology"}
               </p>
             </div>
 
-            <div className="flex items-center text-muted-foreground gap-2">
-              <MapPin size={18} className="text-primary" />
+            <div className="prose prose-neutral max-w-none text-muted-foreground text-sm sm:text-base leading-relaxed space-y-3">
+              <p>
+                {profile?.bio ||
+                  "I am a passionate Software Programmer based in Bangladesh. I specialize in building robust, scalable web applications using modern technologies like Next.js, Node.js, and PostgreSQL. With a keen eye for detail and a drive for continuous learning, I strive to create software that not only works flawlessly but also provides an intuitive user experience."}
+              </p>
+            </div>
+
+            {/* Quick Highlights */}
+            <div className="grid grid-cols-3 gap-3 pt-2">
+              <div className="p-3 bg-card border rounded-lg text-center shadow-xs">
+                <Code2 className="w-5 h-5 mx-auto text-primary mb-1" />
+                <div className="text-xs text-muted-foreground font-medium">Stack</div>
+                <div className="text-sm font-semibold text-foreground">Full-Stack</div>
+              </div>
+              <div className="p-3 bg-card border rounded-lg text-center shadow-xs">
+                <Briefcase className="w-5 h-5 mx-auto text-primary mb-1" />
+                <div className="text-xs text-muted-foreground font-medium">Experience</div>
+                <div className="text-sm font-semibold text-foreground">Cansoft Tech</div>
+              </div>
+              <div className="p-3 bg-card border rounded-lg text-center shadow-xs">
+                <GraduationCap className="w-5 h-5 mx-auto text-primary mb-1" />
+                <div className="text-xs text-muted-foreground font-medium">Education</div>
+                <div className="text-sm font-semibold text-foreground">BPI CST</div>
+              </div>
+            </div>
+
+            <div className="flex items-center text-muted-foreground gap-2 pt-1 text-sm">
+              <MapPin size={16} className="text-primary shrink-0" />
               <span>{profile?.location || "Bogura, Rajshahi, Bangladesh"}</span>
             </div>
 
-            <div className="flex gap-4 pt-4">
-              {(!profile || profile.githubUrl) && (
-                <Link
-                  href={profile?.githubUrl || "https://github.com/TonmoySarker-BD"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 bg-background border border-border rounded-full hover:border-primary hover:text-primary transition-colors"
-                  aria-label="GitHub"
-                >
-                  <Github size={20} />
-                </Link>
-              )}
-              {(!profile || profile.linkedinUrl) && (
-                <Link
-                  href={profile?.linkedinUrl || "https://linkedin.com/in/tonmoysarkerbd"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 bg-background border border-border rounded-full hover:border-primary hover:text-primary transition-colors"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin size={20} />
-                </Link>
-              )}
-              {(!profile || profile.twitterUrl) && (
-                <Link
-                  href={profile?.twitterUrl || "https://twitter.com/tonmoysarkerbd"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 bg-background border border-border rounded-full hover:border-primary hover:text-primary transition-colors"
-                  aria-label="Twitter"
-                >
-                  <Twitter size={20} />
-                </Link>
-              )}
-              {(!profile || profile.facebookUrl) && (
-                <Link
-                  href={profile?.facebookUrl || "https://facebook.com/tonmoysarkerbd"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 bg-background border border-border rounded-full hover:border-primary hover:text-primary transition-colors"
-                  aria-label="Facebook"
-                >
-                  <Facebook size={20} />
-                </Link>
-              )}
+            <div className="flex gap-3 pt-2">
+              <Link
+                href={profile?.githubUrl || "https://github.com/TonmoySarker-BD"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 bg-card border border-border rounded-lg hover:border-primary hover:text-primary transition-all shadow-xs"
+                aria-label="GitHub"
+              >
+                <Github size={18} />
+              </Link>
+              <Link
+                href={profile?.linkedinUrl || "https://linkedin.com/in/tonmoysarkerbd"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 bg-card border border-border rounded-lg hover:border-primary hover:text-primary transition-all shadow-xs"
+                aria-label="LinkedIn"
+              >
+                <Linkedin size={18} />
+              </Link>
+              <Link
+                href={profile?.twitterUrl || "https://twitter.com/tonmoysarkerbd"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 bg-card border border-border rounded-lg hover:border-primary hover:text-primary transition-all shadow-xs"
+                aria-label="Twitter"
+              >
+                <Twitter size={18} />
+              </Link>
+              <Link
+                href={profile?.facebookUrl || "https://facebook.com/tonmoysarkerbd"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 bg-card border border-border rounded-lg hover:border-primary hover:text-primary transition-all shadow-xs"
+                aria-label="Facebook"
+              >
+                <Facebook size={18} />
+              </Link>
             </div>
           </div>
         </div>

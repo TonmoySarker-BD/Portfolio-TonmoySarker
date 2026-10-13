@@ -1,25 +1,97 @@
 "use client";
-import { ResumeVersion } from '@/types';
 
-import { useState, useEffect } from "react";
-import { Upload, CheckCircle, Trash2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Upload, CheckCircle, Trash2, Loader2, FileText } from "lucide-react";
 import { toast } from "sonner";
+import {
+  getResumeVersions,
+  uploadResume,
+  setActiveVersion,
+  deleteResumeVersion,
+} from "@/actions/resume";
+import type { ResumeVersion } from "@/types";
 
 export default function ResumePage() {
-    const [versions, setVersions] = useState<ResumeVersion[]>([]);
-  
+  const [versions, setVersions] = useState<ResumeVersion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
-    // getResumeVersions().then(setVersions);
+    let mounted = true;
+    getResumeVersions().then((res) => {
+      if (!mounted) return;
+      if (res.success && res.data) {
+        setVersions(res.data);
+      } else if (res.error) {
+        toast.error(res.error);
+      }
+      setLoading(false);
+    });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const handleSetUser = async (_id: string) => {
-    toast.success("Active resume updated");
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.type !== "application/pdf") {
+      toast.error("Please upload a PDF file only");
+      return;
+    }
+
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const res = await uploadResume(formData);
+    if (res.success) {
+      toast.success("New resume version uploaded successfully");
+      const updated = await getResumeVersions();
+      if (updated.success && updated.data) {
+        setVersions(updated.data);
+      }
+    } else {
+      toast.error(res.error || "Failed to upload resume");
+    }
+    setIsUploading(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleSetActive = async (id: string) => {
+    // Optimistic UI update
+    const previous = versions;
+    setVersions((current) =>
+      current.map((v) => ({
+        ...v,
+        isActive: v.id === id,
+      }))
+    );
+
+    const res = await setActiveVersion(id);
+    if (!res.success) {
+      setVersions(previous);
+      toast.error(res.error || "Failed to set active version");
+    } else {
+      toast.success("Active resume version updated");
+    }
   };
 
   const handleDelete = async (id: string) => {
-    if(confirm("Are you sure?")) {
-      setVersions(versions.filter(v => v.id !== id));
-      toast.success("Resume deleted");
+    if (!confirm("Are you sure you want to delete this resume version?")) return;
+
+    // Optimistic UI update
+    const previous = versions;
+    setVersions((current) => current.filter((v) => v.id !== id));
+
+    const res = await deleteResumeVersion(id);
+    if (!res.success) {
+      setVersions(previous);
+      toast.error(res.error || "Failed to delete resume version");
+    } else {
+      toast.success("Resume version deleted successfully");
     }
   };
 
@@ -27,18 +99,40 @@ export default function ResumePage() {
     <div className="p-6 space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold tracking-tight">Resume Management</h1>
-        <button className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-10 py-2 px-4">
-          <Upload className="w-4 h-4 mr-2" />
-          Upload New Version
-        </button>
+        <div>
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept="application/pdf"
+            className="hidden"
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading}
+            className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-10 py-2 px-4 shadow-sm disabled:opacity-50"
+          >
+            {isUploading ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <Upload className="w-4 h-4 mr-2" />
+            )}
+            {isUploading ? "Uploading PDF..." : "Upload New Version"}
+          </button>
+        </div>
       </div>
-      
-      <div className="bg-muted/30 p-4 rounded-lg text-sm mb-6 border">
-        <p>Public download URL: <strong>tonmoysarker.com/resume</strong></p>
-        <p className="text-muted-foreground">Visitors will download as TonmoySarkerResume.pdf</p>
+
+      <div className="bg-muted/30 p-4 rounded-lg text-sm border space-y-1">
+        <p className="flex items-center gap-2">
+          <FileText className="w-4 h-4 text-primary" />
+          Public download endpoint: <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">/resume</code>
+        </p>
+        <p className="text-muted-foreground text-xs pl-6">
+          Downloads will always be delivered as <strong>TonmoySarkerResume.pdf</strong>.
+        </p>
       </div>
-      
-      <div className="border rounded-md">
+
+      <div className="border rounded-md bg-card">
         <table className="w-full text-sm text-left">
           <thead className="text-xs text-muted-foreground uppercase bg-muted/50 border-b">
             <tr>
@@ -47,35 +141,73 @@ export default function ResumePage() {
               <th className="px-6 py-3">Size</th>
               <th className="px-6 py-3">Status</th>
               <th className="px-6 py-3">Uploaded At</th>
-              <th className="px-6 py-3">Actions</th>
+              <th className="px-6 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {versions.map((v) => (
-              <tr key={v.id} className="border-b">
-                <td className="px-6 py-4">v{v.version}</td>
-                <td className="px-6 py-4">{v.fileName}</td>
-                <td className="px-6 py-4">{((v.fileSize || 0) / 1024).toFixed(1)} KB</td>
-                <td className="px-6 py-4">
-                  {v.isActive ? (
-                    <span className="inline-flex items-center text-green-600 bg-green-100 px-2 py-1 rounded-full text-xs font-medium">
-                      <CheckCircle className="w-3 h-3 mr-1" /> Active
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Inactive</span>
-                  )}
-                </td>
-                <td className="px-6 py-4">{v.uploadedAt ? new Date(v.uploadedAt).toLocaleDateString() : 'N/A'}</td>
-                <td className="px-6 py-4 flex gap-2">
-                  {!v.isActive && (
-                    <button onClick={() => handleSetUser(v.id)} className="text-blue-500 hover:underline text-xs font-medium">Set Active</button>
-                  )}
-                  <button onClick={() => handleDelete(v.id)} className="text-red-500"><Trash2 className="w-4 h-4" /></button>
+            {loading ? (
+              <tr>
+                <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2" />
+                  Loading resume versions...
                 </td>
               </tr>
-            ))}
-            {versions.length === 0 && (
-              <tr><td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">No resume versions found.</td></tr>
+            ) : versions.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">
+                  No resume versions found. Click &quot;Upload New Version&quot; to add one.
+                </td>
+              </tr>
+            ) : (
+              versions.map((v) => (
+                <tr key={v.id} className="border-b hover:bg-muted/20 transition-colors">
+                  <td className="px-6 py-4 font-semibold">v{v.version}</td>
+                  <td className="px-6 py-4">
+                    <a
+                      href={v.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline font-medium"
+                    >
+                      {v.fileName}
+                    </a>
+                  </td>
+                  <td className="px-6 py-4 text-muted-foreground">
+                    {((v.fileSize || 0) / 1024).toFixed(1)} KB
+                  </td>
+                  <td className="px-6 py-4">
+                    {v.isActive ? (
+                      <span className="inline-flex items-center text-green-600 bg-green-100 dark:bg-green-950/50 dark:text-green-400 px-2.5 py-0.5 rounded-full text-xs font-medium">
+                        <CheckCircle className="w-3 h-3 mr-1" /> Active
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground text-xs">Inactive</span>
+                    )}
+                  </td>
+                  <td className="px-6 py-4 text-muted-foreground">
+                    {v.uploadedAt ? new Date(v.uploadedAt).toLocaleDateString() : "N/A"}
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <div className="inline-flex items-center gap-3">
+                      {!v.isActive && (
+                        <button
+                          onClick={() => handleSetActive(v.id)}
+                          className="text-primary hover:underline text-xs font-medium"
+                        >
+                          Set Active
+                        </button>
+                      )}
+                      <button
+                        onClick={() => handleDelete(v.id)}
+                        className="p-1.5 text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
+                        title="Delete version"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>

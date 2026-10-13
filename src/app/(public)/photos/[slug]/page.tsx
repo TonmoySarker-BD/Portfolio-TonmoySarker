@@ -6,11 +6,12 @@ import { ArrowLeft } from "lucide-react";
 import { getPhotoBySlug } from "@/actions/photos";
 
 type Props = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const result = await getPhotoBySlug(params.slug);
+  const { slug } = await params;
+  const result = await getPhotoBySlug(slug);
   
   if (!result.success || !result.data) {
     return { title: "Photo Not Found" };
@@ -19,13 +20,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const photo = result.data;
 
   return {
-    title: photo.title,
+    title: `${photo.title} | Tonmoy Sarker Photography`,
     description: photo.description || `Photo: ${photo.title}`,
   };
 }
 
 export default async function PhotoDetailPage({ params }: Props) {
-  const result = await getPhotoBySlug(params.slug);
+  const { slug } = await params;
+  const result = await getPhotoBySlug(slug);
 
   if (!result.success || !result.data) {
     notFound();

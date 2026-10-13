@@ -13,6 +13,9 @@ export type NewProfile = InferInsertModel<typeof schema.profile>;
 export type Project = InferSelectModel<typeof schema.projects>;
 export type NewProject = InferInsertModel<typeof schema.projects>;
 
+export type SkillCategory = InferSelectModel<typeof schema.skillCategories>;
+export type NewSkillCategory = InferInsertModel<typeof schema.skillCategories>;
+
 export type Skill = InferSelectModel<typeof schema.skills>;
 export type NewSkill = InferInsertModel<typeof schema.skills>;
 

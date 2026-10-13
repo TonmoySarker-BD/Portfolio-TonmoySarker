@@ -6,11 +6,12 @@ import { ArrowLeft, ExternalLink, Github, Calendar } from "lucide-react";
 import { getProjectBySlug } from "@/actions/projects";
 
 type Props = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const result = await getProjectBySlug(params.slug);
+  const { slug } = await params;
+  const result = await getProjectBySlug(slug);
   
   if (!result.success || !result.data) {
     return { title: "Project Not Found" };
@@ -19,13 +20,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = result.data;
 
   return {
-    title: project.title,
+    title: `${project.title} | Tonmoy Sarker`,
     description: project.description || `Details about ${project.title}`,
   };
 }
 
 export default async function ProjectDetailPage({ params }: Props) {
-  const result = await getProjectBySlug(params.slug);
+  const { slug } = await params;
+  const result = await getProjectBySlug(slug);
 
   if (!result.success || !result.data) {
     notFound();

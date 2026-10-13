@@ -28,10 +28,18 @@ export const projectSchema = z.object({
   sortOrder: z.number().int().optional(),
 });
 
+export const skillCategorySchema = z.object({
+  name: z.string().min(1, "Category name is required"),
+  description: z.string().optional(),
+  image: z.string().url().optional().or(z.literal('')),
+  sortOrder: z.number().int().optional(),
+});
+
 export const skillSchema = z.object({
+  categoryId: z.string().min(1, "Category is required"),
   name: z.string().min(1, "Skill name is required"),
-  icon: z.string().optional(),
-  category: z.enum(['Frontend', 'Backend', 'Database', 'Tools']),
+  description: z.string().optional(),
+  logoUrl: z.string().url().optional().or(z.literal('')),
   proficiency: z.number().int().min(0).max(100).optional(),
   sortOrder: z.number().int().optional(),
 });

@@ -4,9 +4,11 @@ import { db } from '@/db'
 import { contactMessages } from '@/db/schema'
 import { eq, count, desc } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
+import { headers } from 'next/headers'
 import { auth } from '@/lib/auth'
 import { contactMessageSchema } from '@/lib/validations'
 import { sendContactNotification } from '@/lib/resend'
+import { checkRateLimit } from '@/lib/rate-limit'
 
 export async function getMessages() {
   try {
@@ -34,6 +36,21 @@ export async function getUnreadCount() {
 
 export async function sendMessage(formData: unknown) {
   try {
+    const headerList = await headers()
+    const ip =
+      headerList.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      headerList.get('x-real-ip') ||
+      headerList.get('cf-connecting-ip') ||
+      '127.0.0.1'
+
+    const rateLimit = checkRateLimit(`contact:${ip}`, { limit: 5, windowMs: 10 * 60 * 1000 })
+    if (!rateLimit.success) {
+      return {
+        success: false,
+        error: `Too many messages sent. Please wait ${rateLimit.reset} seconds before trying again.`
+      }
+    }
+
     const validatedData = contactMessageSchema.parse(formData)
     
     await db.insert(contactMessages).values(validatedData)

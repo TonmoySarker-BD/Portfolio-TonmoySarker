@@ -42,7 +42,7 @@ export async function updateSetting(key: string, value: string) {
       await db.insert(siteSettings).values({ key, value })
     }
     
-    revalidatePath('/')
+    revalidatePath('/', 'layout')
     revalidatePath('/dashboard')
     return { success: true }
   } catch (error) {
