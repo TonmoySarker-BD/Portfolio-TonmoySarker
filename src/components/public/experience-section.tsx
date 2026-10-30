@@ -77,7 +77,7 @@ export async function ExperienceSection() {
       : (fallbackExperiences as Experience[]);
 
   return (
-    <section id="experience" className="py-24 border-t border-border/50">
+    <section id="experience" className="py-24">
       <div className="container mx-auto px-4 md:px-6">
         <SectionHeading
           eyebrow="Career Journey"
@@ -209,7 +209,7 @@ export async function ExperienceSection() {
                         {stack.map((tech) => (
                           <div
                             key={tech}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-secondary text-secondary-foreground border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-white/90 dark:bg-[#0b0e18] text-secondary-foreground border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:bg-primary/5 transition-colors"
                           >
                             <TechIcon name={tech} className="w-3.5 h-3.5" />
                             {tech}

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ============================================
    CENTRAL COLOR & THEME SYSTEM
    ============================================
@@ -13,6 +15,8 @@
    ============================================ */
 
 :root {
+  color-scheme: light;
+
   /* --- Brand Colors --- */
   --brand-50:  oklch(0.97 0.01 250);
   --brand-100: oklch(0.94 0.03 250);
@@ -39,25 +43,25 @@
   --neutral-900: oklch(0.18 0 0);
   --neutral-950: oklch(0.10 0 0);
 
-  /* --- Semantic Colors (shadcn/ui compatible) --- */
-  --background:           oklch(1 0 0);
-  --foreground:           var(--neutral-950);
-  --card:                 oklch(1 0 0);
-  --card-foreground:      var(--neutral-950);
-  --popover:              oklch(1 0 0);
-  --popover-foreground:   var(--neutral-950);
+  /* --- Semantic Colors (Light Theme matching Mesh & Grid) --- */
+  --background:           #f8fafc;
+  --foreground:           #0f172a;
+  --card:                 #ffffff;
+  --card-foreground:      #0f172a;
+  --popover:              #ffffff;
+  --popover-foreground:   #0f172a;
   --primary:              var(--brand-500);
-  --primary-foreground:   oklch(1 0 0);
-  --secondary:            var(--neutral-100);
-  --secondary-foreground: var(--neutral-900);
-  --muted:                var(--neutral-100);
-  --muted-foreground:     var(--neutral-500);
-  --accent:               var(--neutral-100);
-  --accent-foreground:    var(--neutral-900);
+  --primary-foreground:   #ffffff;
+  --secondary:            #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted:                #f1f5f9;
+  --muted-foreground:     #64748b;
+  --accent:               #f1f5f9;
+  --accent-foreground:    #0f172a;
   --destructive:          oklch(0.55 0.22 29);
   --destructive-foreground: oklch(1 0 0);
-  --border:               var(--neutral-200);
-  --input:                var(--neutral-200);
+  --border:               rgba(15, 23, 42, 0.10);
+  --input:                rgba(15, 23, 42, 0.12);
   --ring:                 var(--brand-500);
   --chart-1:              var(--brand-500);
   --chart-2:              oklch(0.60 0.15 160);
@@ -66,13 +70,13 @@
   --chart-5:              oklch(0.60 0.12 60);
 
   /* --- Dashboard Sidebar --- */
-  --sidebar-background:   var(--neutral-50);
-  --sidebar-foreground:   var(--neutral-700);
+  --sidebar-background:   #ffffff;
+  --sidebar-foreground:   #334155;
   --sidebar-primary:      var(--brand-500);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent:       var(--neutral-100);
-  --sidebar-accent-foreground: var(--neutral-900);
-  --sidebar-border:       var(--neutral-200);
+  --sidebar-accent:       #f1f5f9;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border:       rgba(15, 23, 42, 0.10);
   --sidebar-ring:         var(--brand-500);
 
   /* --- Typography --- */
@@ -85,6 +89,41 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
+}
+
+/* --- Sleek High-Performance Dark Theme --- */
+.dark {
+  color-scheme: dark;
+
+  --background:           #06070b;
+  --foreground:           #f8fafc;
+  --card:                 #0b0e18;
+  --card-foreground:      #f8fafc;
+  --popover:              #0b0e18;
+  --popover-foreground:   #f8fafc;
+  --primary:              oklch(0.66 0.19 265);
+  --primary-foreground:   #f8fafc;
+  --secondary:            #0f1322;
+  --secondary-foreground: #f8fafc;
+  --muted:                #0a0d18;
+  --muted-foreground:     #94a3b8;
+  --accent:               #13182b;
+  --accent-foreground:    #f8fafc;
+  --destructive:          oklch(0.62 0.22 29);
+  --destructive-foreground: #f8fafc;
+  --border:               rgba(255, 255, 255, 0.15);
+  --input:                rgba(255, 255, 255, 0.15);
+  --ring:                 oklch(0.66 0.19 265);
+
+  /* --- Dashboard Sidebar (Dark) --- */
+  --sidebar-background:   #0a0d18;
+  --sidebar-foreground:   #cbd5e1;
+  --sidebar-primary:      oklch(0.66 0.19 265);
+  --sidebar-primary-foreground: #f8fafc;
+  --sidebar-accent:       #13182b;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border:       rgba(255, 255, 255, 0.15);
+  --sidebar-ring:         oklch(0.66 0.19 265);
 }
 
 /* Register with Tailwind v4 @theme */
@@ -152,8 +191,20 @@
     @apply border-border;
   }
 
+  html {
+    color-scheme: light;
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #06070b;
+    color: #f8fafc;
+  }
+
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-[#f8fafc] text-slate-900 dark:bg-[#06070b] dark:text-slate-100 antialiased;
     font-family: var(--font-sans);
   }
 

@@ -63,8 +63,8 @@ export default async function PhotoDetailPage({ params }: Props) {
             Back to Gallery
           </Link>
           
-          <div className="bg-card border rounded-2xl overflow-hidden shadow-sm">
-            <div className="relative w-full aspect-[4/3] md:aspect-[16/9] bg-muted">
+          <div className="bg-card dark:bg-[#0b0e18] border border-border dark:border-white/15 hover:border-primary/40 dark:hover:border-violet-400/50 rounded-3xl overflow-hidden shadow-sm transition-colors">
+            <div className="relative w-full aspect-[4/3] md:aspect-[16/9] bg-muted dark:bg-[#0a0d18]">
               <Image
                 src={photo.imageUrl}
                 alt={photo.alt}
@@ -90,7 +90,7 @@ export default async function PhotoDetailPage({ params }: Props) {
                     {(photo.tags as string[] || []).map((tag: string) => (
                       <span
                         key={tag}
-                        className="px-2.5 py-1 bg-secondary text-secondary-foreground rounded-md text-xs font-medium"
+                        className="px-2.5 py-1 bg-secondary dark:bg-[#0a0d18] text-secondary-foreground border border-transparent dark:border-white/15 rounded-lg text-xs font-medium"
                       >
                         {tag}
                       </span>

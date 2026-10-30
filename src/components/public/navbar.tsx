@@ -9,6 +9,7 @@ import {
   User, Cpu, Briefcase, Award, GraduationCap, Image as ImageIcon, Mail 
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const navLinks = [
   { name: "About",      href: "/#about",      icon: User },
@@ -19,23 +20,6 @@ const navLinks = [
   { name: "Photos",     href: "/#photos",     icon: ImageIcon },
   { name: "Contact",    href: "/#contact",    icon: Mail },
 ] as const;
-
-/* ── Modern Glass Style ── */
-const islandStyle: React.CSSProperties = {
-  background: "rgba(255, 255, 255, 0.85)",
-  backdropFilter: "blur(32px) saturate(200%)",
-  WebkitBackdropFilter: "blur(32px) saturate(200%)",
-  border: "1px solid rgba(0, 0, 0, 0.08)",
-  boxShadow: "0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04)",
-};
-
-const bottomNavStyle: React.CSSProperties = {
-  background: "rgba(255, 255, 255, 0.90)",
-  backdropFilter: "blur(32px) saturate(200%)",
-  WebkitBackdropFilter: "blur(32px) saturate(200%)",
-  border: "1px solid rgba(0, 0, 0, 0.08)",
-  boxShadow: "0 -8px 32px rgba(0,0,0,0.06), 0 -2px 8px rgba(0,0,0,0.03)",
-};
 
 export function Navbar() {
   const pathname = usePathname();
@@ -72,11 +56,10 @@ export function Navbar() {
       {/* ════════════ TOP NAVBAR (ISLAND - DESKTOP ONLY) ════════════ */}
       <nav className="hidden lg:block fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-5xl">
         <div 
-          style={islandStyle} 
-          className="rounded-full p-2 flex items-center justify-between"
+          className="rounded-full p-2 flex items-center justify-between bg-white/95 border border-slate-200/90 hover:border-violet-500/40 shadow-[0_8px_32px_rgba(15,23,42,0.06),0_2px_8px_rgba(15,23,42,0.03)] dark:bg-[#0b0e18]/95 dark:border-white/15 dark:hover:border-violet-400/50 dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-colors duration-300"
         >
           {/* ── Brand / Logo (Left) ── */}
-          <Link href="/" className="flex items-center gap-3 pl-1 pr-4 py-1 rounded-full hover:bg-black/3 transition-colors group">
+          <Link href="/" className="flex items-center gap-3 pl-1 pr-4 py-1 rounded-full hover:bg-black/3 dark:hover:bg-white/5 transition-colors group">
             <div className="relative size-10 rounded-full overflow-hidden group-hover:scale-105 transition-transform duration-300">
               <Image
                 src="/TonmoySarkerlogo.png"
@@ -94,7 +77,7 @@ export function Navbar() {
             </div>
           </Link>
 
-          {/* ── Desktop Links + Resume CTA (Right Aligned) ── */}
+          {/* ── Desktop Links + Theme Toggle + Resume CTA (Right Aligned) ── */}
           <div className="hidden lg:flex items-center ml-auto pr-1">
             
             {/* Nav Links */}
@@ -124,7 +107,12 @@ export function Navbar() {
             </div>
 
             {/* Divider */}
-            <span className="w-px h-5 bg-border/80 mx-3" aria-hidden />
+            <span className="w-px h-5 bg-border/80 dark:bg-white/15 mx-3" aria-hidden />
+
+            {/* Theme Switcher */}
+            <div className="mr-2.5">
+              <ThemeToggle direction="down" />
+            </div>
 
             {/* CTA Button */}
             <Link
@@ -137,7 +125,8 @@ export function Navbar() {
           </div>
 
           {/* ── Mobile Top Right: Resume CTA only (Hamburger removed) ── */}
-          <div className="lg:hidden pr-1">
+          <div className="lg:hidden pr-1 flex items-center gap-2">
+            <ThemeToggle direction="down" />
             <Link
               href="/resume"
               className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all text-xs font-bold"
@@ -150,11 +139,15 @@ export function Navbar() {
         </div>
       </nav>
 
+      {/* ════════════ MOBILE TOP-RIGHT THEME TOGGLE ════════════ */}
+      <div className="lg:hidden fixed top-4 right-4 z-50">
+        <ThemeToggle direction="down" />
+      </div>
+
       {/* ════════════ BOTTOM ICON NAV (MOBILE ONLY) ════════════ */}
       <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-100">
         <nav 
-          style={bottomNavStyle}
-          className="rounded-full p-2 flex items-center justify-between overflow-x-auto no-scrollbar gap-1"
+          className="rounded-full p-2 flex items-center justify-between overflow-x-auto no-scrollbar gap-1 bg-white/95 border border-slate-200/90 shadow-[0_-8px_32px_rgba(15,23,42,0.06),0_-2px_8px_rgba(15,23,42,0.03)] dark:bg-[#0b0e18]/95 dark:border-white/15 dark:shadow-[0_-8px_32px_rgba(0,0,0,0.5)] transition-colors duration-300"
         >
           {navLinks.map((link) => {
             const active = isActive(link.href);

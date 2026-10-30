@@ -43,37 +43,12 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
 
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden">
-
-      {/* ── Dot-grid background ── */}
-      <div
-        className="absolute inset-0 z-0"
-        style={{
-          backgroundImage: `radial-gradient(circle, hsl(var(--foreground)/0.08) 1px, transparent 1px)`,
-          backgroundSize: "28px 28px",
-        }}
-      />
-      <div className="absolute inset-0 z-0 bg-linear-to-b from-background/70 via-transparent to-background pointer-events-none" />
-      <div className="absolute inset-0 z-0 bg-linear-to-r from-background via-background/10 to-background/60 pointer-events-none" />
-
-      {/* ── Glow blobs ── */}
-      <div className="absolute top-1/3 left-1/3 w-125 h-125 bg-primary/10 rounded-full blur-[140px] z-0 pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/8 rounded-full blur-[100px] z-0 pointer-events-none" />
-
       {/* ── Main content ── */}
       <div className="container mx-auto px-4 md:px-8 relative z-10 py-12">
         <div className="flex flex-col-reverse lg:flex-row items-center gap-8 lg:gap-4">
 
           {/* ──────── LEFT TEXT (60%) ──────── */}
           <div className="w-full lg:w-[60%] flex flex-col gap-7">
-
-            {/* Eyebrow badge */}
-            {/* <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-semibold w-fit">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-              </span>
-              Available for opportunities
-            </div> */}
 
             {/* Name + title */}
             <div className="space-y-3">
@@ -113,14 +88,14 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <Link
                 href="/resume"
-                className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/30 hover:shadow-xl hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/30 hover:shadow-xl hover:-translate-y-0.5"
               >
                 <Download size={15} />
                 Download Resume
               </Link>
               <Link
                 href="/#contact"
-                className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold rounded-xl border border-border/70 bg-card/60 backdrop-blur-sm hover:bg-accent text-foreground hover:text-primary transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold rounded-2xl border border-slate-200/90 dark:border-white/15 bg-white/90 dark:bg-[#0b0e18] hover:border-violet-500/50 dark:hover:border-violet-400/50 text-foreground hover:text-primary transition-all shadow-xs hover:-translate-y-0.5"
               >
                 <Mail size={15} />
                 Contact Me
@@ -129,7 +104,7 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
             </div>
 
             {/* Stats row */}
-            <div className="flex flex-wrap gap-6 pt-2 border-t border-border/40">
+            <div className="flex flex-wrap gap-8 pt-4">
               {[
                 { value: "2+", label: "Years Experience" },
                 { value: "15+", label: "Projects Built" },
@@ -154,7 +129,7 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
               {rings.map((ring, i) => (
                 <div
                   key={i}
-                  className="absolute rounded-full border border-primary/15"
+                  className="absolute rounded-full border border-slate-300/70 dark:border-white/15"
                   style={{
                     width:  ring.radius * 2,
                     height: ring.radius * 2,
@@ -184,10 +159,15 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
 
               {/* ── Centre avatar (the "sun") ── */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
-                {/* Pulse glow */}
-                <div className="absolute -inset-4 rounded-full bg-primary/15 blur-2xl animate-pulse" />
+                {/* Zero-cost radial-gradient aura (no blur filter) */}
+                <div
+                  className="absolute -inset-8 rounded-full pointer-events-none"
+                  style={{
+                    background: "radial-gradient(circle, rgba(109, 40, 217, 0.22) 0%, transparent 70%)",
+                  }}
+                />
                 {/* Avatar */}
-                <div className="relative w-64 h-64 rounded-full border border-primary/50 shadow-2xl shadow-primary/20 overflow-hidden bg-muted">
+                <div className="relative w-64 h-64 rounded-full border border-slate-200 dark:border-white/15 shadow-2xl shadow-primary/15 overflow-hidden bg-white dark:bg-[#0b0e18]">
                   {avatarUrl ? (
                     <Image
                       src={avatarUrl}
@@ -209,9 +189,6 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
 
         </div>
       </div>
-
-      {/* Bottom section fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-28 bg-linear-to-t from-background to-transparent z-10 pointer-events-none" />
     </section>
   );
 }
@@ -261,7 +238,7 @@ function OrbitPlanet({
         }}
       >
         <div
-          className="w-10 h-10 rounded-xl bg-background/95 border border-border shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-default"
+          className="w-10 h-10 rounded-2xl bg-white/95 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 shadow-md flex items-center justify-center hover:scale-110 transition-all cursor-default"
           title={name}
         >
           <TechIcon name={name} className="w-5 h-5" />

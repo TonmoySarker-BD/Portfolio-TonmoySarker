@@ -113,7 +113,7 @@ export default async function HomePage() {
       )}
 
       {/* Contact Section */}
-      <section id="contact" className="py-24 bg-muted/30 border-t border-border/50">
+      <section id="contact" className="py-24">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
             eyebrow="Connect"
@@ -180,7 +180,7 @@ export default async function HomePage() {
                   href={profile?.githubUrl || "https://github.com/TonmoySarker-BD"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 bg-card border rounded-lg hover:border-primary hover:text-primary transition-colors text-muted-foreground"
+                  className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-colors text-muted-foreground"
                   aria-label="GitHub Profile"
                 >
                   <Github size={18} />
@@ -189,7 +189,7 @@ export default async function HomePage() {
                   href={profile?.linkedinUrl || "https://linkedin.com/in/tonmoysarkerbd"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 bg-card border rounded-lg hover:border-primary hover:text-primary transition-colors text-muted-foreground"
+                  className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-colors text-muted-foreground"
                   aria-label="LinkedIn Profile"
                 >
                   <Linkedin size={18} />

@@ -9,7 +9,7 @@ export async function About() {
   const profile = result.success ? result.data : null;
 
   return (
-    <section id="about" className="py-24 bg-muted/30 border-y border-border/50">
+    <section id="about" className="py-24">
       <div className="container mx-auto px-4 md:px-6">
         <SectionHeading
           eyebrow="Biography"
@@ -20,7 +20,7 @@ export async function About() {
         <div className="mt-14 grid md:grid-cols-12 gap-12 items-center max-w-5xl mx-auto">
           {/* Avatar / Visual Card */}
           <div className="md:col-span-5">
-            <div className="relative aspect-square max-w-sm mx-auto w-full rounded-2xl overflow-hidden border bg-card shadow-sm group">
+            <div className="relative aspect-square max-w-sm mx-auto w-full rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/15 bg-white/90 dark:bg-[#0b0e18] hover:border-violet-500/50 dark:hover:border-violet-400/50 transition-colors shadow-sm group">
               {profile?.avatarUrl ? (
                 <Image
                   src={profile.avatarUrl}
@@ -62,17 +62,17 @@ export async function About() {
 
             {/* Quick Highlights */}
             <div className="grid grid-cols-3 gap-3 pt-2">
-              <div className="p-3 bg-card border rounded-lg text-center shadow-xs">
+              <div className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl text-center shadow-xs transition-colors">
                 <Code2 className="w-5 h-5 mx-auto text-primary mb-1" />
                 <div className="text-xs text-muted-foreground font-medium">Stack</div>
                 <div className="text-sm font-semibold text-foreground">Full-Stack</div>
               </div>
-              <div className="p-3 bg-card border rounded-lg text-center shadow-xs">
+              <div className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl text-center shadow-xs transition-colors">
                 <Briefcase className="w-5 h-5 mx-auto text-primary mb-1" />
                 <div className="text-xs text-muted-foreground font-medium">Experience</div>
                 <div className="text-sm font-semibold text-foreground">Cansoft Tech</div>
               </div>
-              <div className="p-3 bg-card border rounded-lg text-center shadow-xs">
+              <div className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl text-center shadow-xs transition-colors">
                 <GraduationCap className="w-5 h-5 mx-auto text-primary mb-1" />
                 <div className="text-xs text-muted-foreground font-medium">Education</div>
                 <div className="text-sm font-semibold text-foreground">BPI CST</div>
@@ -89,7 +89,7 @@ export async function About() {
                 href={profile?.githubUrl || "https://github.com/TonmoySarker-BD"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 bg-card border border-border rounded-lg hover:border-primary hover:text-primary transition-all shadow-xs"
+                className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-all shadow-xs"
                 aria-label="GitHub"
               >
                 <Github size={18} />
@@ -98,7 +98,7 @@ export async function About() {
                 href={profile?.linkedinUrl || "https://linkedin.com/in/tonmoysarkerbd"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 bg-card border border-border rounded-lg hover:border-primary hover:text-primary transition-all shadow-xs"
+                className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-all shadow-xs"
                 aria-label="LinkedIn"
               >
                 <Linkedin size={18} />
@@ -107,7 +107,7 @@ export async function About() {
                 href={profile?.twitterUrl || "https://twitter.com/tonmoysarkerbd"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 bg-card border border-border rounded-lg hover:border-primary hover:text-primary transition-all shadow-xs"
+                className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-all shadow-xs"
                 aria-label="Twitter"
               >
                 <Twitter size={18} />
@@ -116,7 +116,7 @@ export async function About() {
                 href={profile?.facebookUrl || "https://facebook.com/tonmoysarkerbd"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 bg-card border border-border rounded-lg hover:border-primary hover:text-primary transition-all shadow-xs"
+                className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-all shadow-xs"
                 aria-label="Facebook"
               >
                 <Facebook size={18} />

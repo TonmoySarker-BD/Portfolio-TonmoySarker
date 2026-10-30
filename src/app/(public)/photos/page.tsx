@@ -37,7 +37,7 @@ export default async function PhotosPage() {
           {photos && photos.length > 0 ? (
             <PhotoGrid photos={photos} />
           ) : (
-            <div className="text-center py-20 bg-muted/30 rounded-xl border border-dashed">
+            <div className="text-center py-20 bg-muted/30 dark:bg-[#0b0e18] rounded-2xl border border-dashed border-border dark:border-white/15">
               <h3 className="text-xl font-medium text-muted-foreground">No photos found.</h3>
             </div>
           )}

@@ -23,7 +23,7 @@ export function PhotoGrid({ photos }: PhotoProps) {
         <Link
           key={photo.id}
           href={`/photos/${photo.slug}`}
-          className="group block relative aspect-[4/3] rounded-xl overflow-hidden bg-muted border shadow-xs hover:shadow-md transition-all duration-300 hover:-translate-y-1"
+          className="group block relative aspect-[4/3] rounded-2xl overflow-hidden bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 shadow-xs hover:shadow-md transition-all duration-300 hover:-translate-y-1"
         >
           <Image
             src={photo.imageUrl}

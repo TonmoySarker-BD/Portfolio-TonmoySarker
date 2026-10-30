@@ -40,7 +40,7 @@ export async function SkillsSection() {
   }
 
   return (
-    <section id="skills" className="py-24 border-t border-border/50">
+    <section id="skills" className="py-24">
       <div className="container mx-auto px-4 md:px-6">
         <SectionHeading
           eyebrow="Technical Stack"
@@ -78,9 +78,9 @@ export async function SkillsSection() {
                   {skills.map((skill) => (
                     <div
                       key={skill.id}
-                      className="group relative bg-card border border-border/70 hover:border-primary/50 rounded-xl p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-md flex flex-col items-center text-center justify-center gap-3"
+                      className="group relative bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-md flex flex-col items-center text-center justify-center gap-3"
                     >
-                      <div className="w-12 h-12 rounded-xl bg-muted/50 group-hover:bg-primary/10 flex items-center justify-center transition-colors overflow-hidden relative">
+                      <div className="w-12 h-12 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] group-hover:bg-primary/10 dark:group-hover:bg-violet-500/15 flex items-center justify-center transition-colors overflow-hidden relative">
                         {skill.logoUrl ? (
                           <Image src={skill.logoUrl} fill className="object-contain p-2 group-hover:scale-110 transition-transform duration-300" alt={skill.name} unoptimized />
                         ) : (

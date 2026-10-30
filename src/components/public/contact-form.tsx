@@ -47,14 +47,14 @@ export function ContactForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 bg-card border rounded-xl p-6 md:p-8 shadow-sm">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl p-6 md:p-8 shadow-sm transition-colors">
       <div className="grid sm:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label htmlFor="name" className="text-sm font-medium">Name</label>
           <input
             id="name"
             {...register("name")}
-            className="w-full px-4 py-2 bg-background border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+            className="w-full px-4 py-2.5 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all"
             placeholder="John Doe"
           />
           {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
@@ -66,7 +66,7 @@ export function ContactForm() {
             id="email"
             type="email"
             {...register("email")}
-            className="w-full px-4 py-2 bg-background border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+            className="w-full px-4 py-2.5 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all"
             placeholder="john@example.com"
           />
           {errors.email && <p className="text-destructive text-xs">{errors.email.message}</p>}
@@ -78,7 +78,7 @@ export function ContactForm() {
         <input
           id="subject"
           {...register("subject")}
-          className="w-full px-4 py-2 bg-background border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+          className="w-full px-4 py-2.5 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all"
           placeholder="How can I help you?"
         />
         {errors.subject && <p className="text-destructive text-xs">{errors.subject.message}</p>}
@@ -90,7 +90,7 @@ export function ContactForm() {
           id="message"
           rows={5}
           {...register("message")}
-          className="w-full px-4 py-2 bg-background border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-y"
+          className="w-full px-4 py-2.5 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all resize-y"
           placeholder="Your message here..."
         />
         {errors.message && <p className="text-destructive text-xs">{errors.message.message}</p>}
@@ -99,7 +99,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full sm:w-auto px-8 py-3 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+        className="w-full sm:w-auto px-8 py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
       >
         {isSubmitting ? (
           <span className="inline-block w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />

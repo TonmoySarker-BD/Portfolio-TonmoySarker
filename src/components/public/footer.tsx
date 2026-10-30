@@ -3,7 +3,7 @@ import { ArrowUp } from "lucide-react";
 export async function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="border-t border-border/50 bg-muted/20">
+    <footer className="bg-transparent">
       <div className="container mx-auto px-6 md:px-10 pt-6 pb-24 lg:pb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Copyright */}
         <p className="text-xs text-muted-foreground">

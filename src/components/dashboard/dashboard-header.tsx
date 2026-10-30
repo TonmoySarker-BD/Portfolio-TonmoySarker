@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from 'react';
 import { signOut } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export default function DashboardHeader({ user }: { user: { name?: string | null; email?: string | null; image?: string | null } }) {
   const pathname = usePathname();
@@ -62,6 +63,7 @@ export default function DashboardHeader({ user }: { user: { name?: string | null
 
       {/* User Actions */}
       <div className="flex items-center gap-3" ref={dropdownRef}>
+        <ThemeToggle direction="down" />
         <div className="relative">
           <button 
             onClick={() => setDropdownOpen(!dropdownOpen)}

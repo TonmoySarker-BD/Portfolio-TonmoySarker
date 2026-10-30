@@ -61,7 +61,7 @@ export default async function ContactPage() {
                   href={profile?.githubUrl || "https://github.com/TonmoySarker-BD"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-3 bg-background border border-border rounded-full hover:border-primary hover:text-primary transition-colors"
+                  className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-colors"
                   aria-label="GitHub"
                 >
                   <Github size={20} />
@@ -70,7 +70,7 @@ export default async function ContactPage() {
                   href={profile?.linkedinUrl || "https://linkedin.com/in/tonmoysarkerbd"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-3 bg-background border border-border rounded-full hover:border-primary hover:text-primary transition-colors"
+                  className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-colors"
                   aria-label="LinkedIn"
                 >
                   <Linkedin size={20} />
@@ -79,7 +79,7 @@ export default async function ContactPage() {
                   href={profile?.twitterUrl || "https://twitter.com/tonmoysarkerbd"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-3 bg-background border border-border rounded-full hover:border-primary hover:text-primary transition-colors"
+                  className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-colors"
                   aria-label="Twitter"
                 >
                   <Twitter size={20} />
@@ -88,7 +88,7 @@ export default async function ContactPage() {
                   href={profile?.facebookUrl || "https://facebook.com/tonmoysarkerbd"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-3 bg-background border border-border rounded-full hover:border-primary hover:text-primary transition-colors"
+                  className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-colors"
                   aria-label="Facebook"
                 >
                   <Facebook size={20} />
