@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { Menu, User as UserIcon, LogOut, ChevronRight } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
-import { signOut } from 'next-auth/react';
+import { logout } from '@/actions/auth';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -100,8 +100,8 @@ export default function DashboardHeader({ user }: { user: { name?: string | null
                 Profile
               </Link>
               <button 
-                onClick={() => signOut({ callbackUrl: '/login' })}
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors text-left"
+                onClick={() => logout()}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors text-left cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 Sign Out

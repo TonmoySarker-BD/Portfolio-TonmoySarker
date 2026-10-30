@@ -4,7 +4,6 @@ import Credentials from 'next-auth/providers/credentials';
 import { DrizzleAdapter } from '@auth/drizzle-adapter';
 import { db } from '@/db';
 import { users, accounts, verificationTokens as verificationTokens } from '@/db/schema';
-import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -16,6 +15,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: 'jwt' },
   pages: {
     signIn: '/login',
+    error: '/login',
   },
   providers: [
     GitHub({
@@ -29,28 +29,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
+        const devEmail = process.env.DEV_ADMIN_EMAIL?.trim();
+        const devPassword = process.env.DEV_ADMIN_PASSWORD;
+
+        if (!devEmail || !devPassword) {
+          return null;
+        }
+
         if (!credentials?.email || !credentials?.password) {
           return null;
         }
 
-        const user = await db.query.users.findFirst({
-          where: eq(users.email, credentials.email as string),
-        });
+        const inputEmail = (credentials.email as string).trim();
+        const inputPassword = credentials.password as string;
 
-        if (!user || !user.passwordHash) {
+        if (inputEmail !== devEmail || inputPassword !== devPassword) {
           return null;
         }
 
-        const isPasswordValid = await bcrypt.compare(
-          credentials.password as string,
-          user.passwordHash
-        );
-
-        if (!isPasswordValid) {
-          return null;
-        }
-
-        return user;
+        return {
+          id: 'dev-admin',
+          name: 'Tonmoy Sarker',
+          email: devEmail,
+          role: 'admin',
+        };
       },
     }),
   ],
