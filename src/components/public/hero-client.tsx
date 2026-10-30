@@ -4,31 +4,34 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
 import { TechIcon } from "@/components/public/tech-icons";
+import type { SkillGroup } from "@/types";
 
-// Each planet: which ring (1-3), starting angle (degrees), and tech name
-const orbitTechs = [
-  { name: "React",       ring: 1, angle: 0   },
-  { name: "Next.js",     ring: 1, angle: 120 },
-  { name: "TypeScript",  ring: 1, angle: 240 },
-  { name: "Node.js",     ring: 2, angle: 30  },
-  { name: "PostgreSQL",  ring: 2, angle: 110 },
-  { name: "Tailwind",    ring: 2, angle: 200 },
-  { name: "Docker",      ring: 2, angle: 300 },
-  { name: "MongoDB",     ring: 3, angle: 60  },
-  { name: "GitHub",      ring: 3, angle: 150 },
-  { name: "Vercel",      ring: 3, angle: 240 },
-  { name: "Drizzle ORM", ring: 3, angle: 330 },
+const fallbackSkillGroups: SkillGroup[] = [
+  {
+    category: { id: "3", name: "Database", description: "Database management", image: "", sortOrder: 3 },
+    skills: [
+      { id: "s7", categoryId: "3", name: "PostgreSQL", description: "Relational DB", logoUrl: "", proficiency: 82, sortOrder: 1 },
+      { id: "s8", categoryId: "3", name: "MongoDB", description: "NoSQL DB", logoUrl: "", proficiency: 85, sortOrder: 2 },
+    ],
+  },
+  {
+    category: { id: "2", name: "Backend", description: "Server-side runtimes", image: "", sortOrder: 2 },
+    skills: [
+      { id: "s5", categoryId: "2", name: "Node.js", description: "JS Runtime", logoUrl: "", proficiency: 88, sortOrder: 1 },
+      { id: "s6", categoryId: "2", name: "Express.js", description: "Web Framework", logoUrl: "", proficiency: 85, sortOrder: 2 },
+      { id: "s9", categoryId: "2", name: "Docker", description: "Containers", logoUrl: "", proficiency: 80, sortOrder: 3 },
+    ],
+  },
+  {
+    category: { id: "1", name: "Frontend", description: "UI architecture", image: "", sortOrder: 1 },
+    skills: [
+      { id: "s1", categoryId: "1", name: "React", description: "UI Library", logoUrl: "", proficiency: 90, sortOrder: 1 },
+      { id: "s2", categoryId: "1", name: "Next.js", description: "React Framework", logoUrl: "", proficiency: 85, sortOrder: 2 },
+      { id: "s3", categoryId: "1", name: "TypeScript", description: "Static Typing", logoUrl: "", proficiency: 85, sortOrder: 3 },
+      { id: "s4", categoryId: "1", name: "Tailwind CSS", description: "Utility CSS", logoUrl: "", proficiency: 90, sortOrder: 4 },
+    ],
+  },
 ];
-
-// Ring definitions — radius in px from avatar centre, duration in seconds
-const rings = [
-  { radius: 150, duration: 16, dir:  1 },
-  { radius: 200, duration: 26, dir: -1 },
-  { radius: 250, duration: 38, dir:  1 },
-];
-
-// Orbit container must fit the largest ring + planet half-size (36/2 = 18px)
-const ORBIT_SIZE = (rings[rings.length - 1].radius + 26) * 2; // ≈572px
 
 interface HeroClientProps {
   name: string;
@@ -36,10 +39,49 @@ interface HeroClientProps {
   bio: string;
   location: string | null;
   avatarUrl: string | null;
+  skillGroups?: SkillGroup[];
 }
 
-export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClientProps) {
+export function HeroClient({
+  name,
+  title,
+  bio,
+  location,
+  avatarUrl,
+  skillGroups = [],
+}: HeroClientProps) {
   const nameParts = name.split(" ");
+
+  // Filter non-empty categories and sort ascending by skill count:
+  // Fewer skills -> smaller inner circle; More skills -> larger outer circle
+  const activeGroups = (skillGroups.length > 0 ? skillGroups : fallbackSkillGroups)
+    .filter((group) => group.skills.length > 0)
+    .slice()
+    .sort((a, b) => {
+      if (a.skills.length !== b.skills.length) {
+        return a.skills.length - b.skills.length;
+      }
+      return (a.category.sortOrder ?? 0) - (b.category.sortOrder ?? 0);
+    });
+
+  const ringCount = activeGroups.length;
+  const baseRadius = ringCount >= 4 ? 132 : 145;
+  const ringStep = ringCount <= 3 ? 48 : Math.max(34, Math.floor(155 / ringCount));
+
+  // Build dynamic rings (1 ring per category)
+  const categoryRings = activeGroups.map((group, ringIdx) => ({
+    category: group.category,
+    skills: group.skills,
+    radius: baseRadius + ringIdx * ringStep,
+    duration: 18 + ringIdx * 8,
+    clockwise: ringIdx % 2 === 0,
+  }));
+
+  const maxRadius =
+    categoryRings.length > 0
+      ? categoryRings[categoryRings.length - 1].radius
+      : 240;
+  const ORBIT_SIZE = (maxRadius + 26) * 2;
 
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden">
@@ -119,17 +161,17 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
           </div>
 
           {/* ──────── RIGHT ORBIT (40%) ──────── */}
-          <div className="w-full lg:w-[40%] flex items-center justify-center mt-10 lg:mt-0 xl:scale-110 2xl:scale-125 transition-transform duration-500 origin-center">
-            {/* Outer container — exact size to hold all rings */}
+          <div className="w-full lg:w-[40%] flex items-center justify-center mt-10 lg:mt-0 xl:scale-105 2xl:scale-115 transition-transform duration-500 origin-center">
+            {/* Outer container — exact size to hold all category rings */}
             <div
               className="relative shrink-0 flex items-center justify-center"
               style={{ width: ORBIT_SIZE, height: ORBIT_SIZE, maxWidth: "100%", maxHeight: "100vw" }}
             >
-              {/* ── Ring trace circles ── */}
-              {rings.map((ring, i) => (
+              {/* ── Category Ring trace circles ── */}
+              {categoryRings.map((ring) => (
                 <div
-                  key={i}
-                  className="absolute rounded-full border border-slate-300/70 dark:border-white/15"
+                  key={ring.category.id}
+                  className="absolute rounded-full border border-slate-300/70 dark:border-white/15 pointer-events-none"
                   style={{
                     width:  ring.radius * 2,
                     height: ring.radius * 2,
@@ -140,21 +182,25 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
                 />
               ))}
 
-              {/* ── Orbiting planets — zero-size pivot approach ── */}
-              {orbitTechs.map((tech) => {
-                const ring   = rings[tech.ring - 1];
-                const delay  = -((tech.angle / 360) * ring.duration);
-                const animCW = ring.dir > 0;
-                return (
-                  <OrbitPlanet
-                    key={tech.name}
-                    name={tech.name}
-                    radius={ring.radius}
-                    duration={ring.duration}
-                    clockwise={animCW}
-                    delay={delay}
-                  />
-                );
+              {/* ── Orbiting skills per category ring ── */}
+              {categoryRings.map((ring) => {
+                const count = ring.skills.length;
+                return ring.skills.map((skill, skillIdx) => {
+                  const angle = (skillIdx / count) * 360;
+                  const delay = -((angle / 360) * ring.duration);
+                  return (
+                    <OrbitPlanet
+                      key={skill.id}
+                      name={skill.name}
+                      categoryName={ring.category.name}
+                      logoUrl={skill.logoUrl}
+                      radius={ring.radius}
+                      duration={ring.duration}
+                      clockwise={ring.clockwise}
+                      delay={delay}
+                    />
+                  );
+                });
               })}
 
               {/* ── Centre avatar (the "sun") ── */}
@@ -167,7 +213,11 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
                   }}
                 />
                 {/* Avatar */}
-                <div className="relative w-64 h-64 rounded-full border border-slate-200 dark:border-white/15 shadow-2xl shadow-primary/15 overflow-hidden bg-white dark:bg-[#0b0e18]">
+                <div
+                  className={`relative ${
+                    ringCount >= 4 ? "w-52 h-52" : "w-60 h-60"
+                  } rounded-full border border-slate-200 dark:border-white/15 shadow-2xl shadow-primary/15 overflow-hidden bg-white dark:bg-[#0b0e18]`}
+                >
                   {avatarUrl ? (
                     <Image
                       src={avatarUrl}
@@ -201,18 +251,22 @@ export function HeroClient({ name, title, bio, location, avatarUrl }: HeroClient
 ──────────────────────────────────────────────────────────── */
 function OrbitPlanet({
   name,
+  categoryName,
+  logoUrl,
   radius,
   duration,
   clockwise,
   delay,
 }: {
   name: string;
+  categoryName: string;
+  logoUrl?: string | null;
   radius: number;
   duration: number;
   clockwise: boolean;
   delay: number;
 }) {
-  const pivotAnim    = clockwise ? "orbit-cw"      : "orbit-ccw";
+  const pivotAnim    = clockwise ? "orbit-cw"         : "orbit-ccw";
   const counterAnim  = clockwise ? "counter-orbit-cw" : "counter-orbit-ccw";
 
   return (
@@ -238,10 +292,20 @@ function OrbitPlanet({
         }}
       >
         <div
-          className="w-10 h-10 rounded-2xl bg-white/95 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 shadow-md flex items-center justify-center hover:scale-110 transition-all cursor-default"
-          title={name}
+          className="w-10 h-10 rounded-2xl bg-white/95 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 shadow-md flex items-center justify-center hover:scale-110 transition-all cursor-default overflow-hidden relative"
+          title={`${name} (${categoryName})`}
         >
-          <TechIcon name={name} className="w-5 h-5" />
+          {logoUrl ? (
+            <Image
+              src={logoUrl}
+              alt={name}
+              fill
+              unoptimized
+              className="object-contain p-1.5"
+            />
+          ) : (
+            <TechIcon name={name} className="w-5 h-5" />
+          )}
         </div>
       </div>
     </div>

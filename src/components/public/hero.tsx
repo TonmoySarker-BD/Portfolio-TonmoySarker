@@ -1,9 +1,16 @@
 import { getProfile } from "@/actions/profile";
+import { getSkillsByCategory } from "@/actions/skills";
 import { HeroClient } from "./hero-client";
 
 export async function Hero() {
-  const result = await getProfile();
-  const profile = result.success ? result.data : null;
+  const [profileResult, skillsResult] = await Promise.all([
+    getProfile(),
+    getSkillsByCategory(),
+  ]);
+
+  const profile = profileResult.success ? profileResult.data : null;
+  const skillGroups =
+    skillsResult.success && skillsResult.data ? skillsResult.data : [];
 
   return (
     <HeroClient
@@ -15,6 +22,7 @@ export async function Hero() {
       }
       location={profile?.location ?? null}
       avatarUrl={profile?.avatarUrl ?? null}
+      skillGroups={skillGroups}
     />
   );
 }
