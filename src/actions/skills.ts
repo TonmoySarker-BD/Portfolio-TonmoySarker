@@ -13,7 +13,10 @@ import { skillSchema, skillCategorySchema } from '@/lib/validations'
 
 export async function getSkillCategories() {
   try {
-    const data = await db.select().from(skillCategories).orderBy(asc(skillCategories.sortOrder))
+    const data = await db
+      .select()
+      .from(skillCategories)
+      .orderBy(asc(skillCategories.sortOrder), asc(skillCategories.id))
     return { success: true, data }
   } catch (error) {
     return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
@@ -30,6 +33,7 @@ export async function createSkillCategory(formData: unknown) {
     
     revalidatePath('/')
     revalidatePath('/dashboard')
+    revalidatePath('/dashboard/skills')
     return { success: true }
   } catch (error) {
     return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
@@ -46,6 +50,7 @@ export async function updateSkillCategory(id: string, formData: unknown) {
     
     revalidatePath('/')
     revalidatePath('/dashboard')
+    revalidatePath('/dashboard/skills')
     return { success: true }
   } catch (error) {
     return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
@@ -61,6 +66,7 @@ export async function deleteSkillCategory(id: string) {
     
     revalidatePath('/')
     revalidatePath('/dashboard')
+    revalidatePath('/dashboard/skills')
     return { success: true }
   } catch (error) {
     return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
@@ -72,14 +78,18 @@ export async function reorderSkillCategories(items: { id: string, sortOrder: num
     const session = await auth()
     if (!session) throw new Error('Unauthorized')
 
-    await db.transaction(async (tx) => {
-      for (const item of items) {
-        await tx.update(skillCategories).set({ sortOrder: item.sortOrder }).where(eq(skillCategories.id, item.id))
-      }
-    })
+    await Promise.all(
+      items.map((item) =>
+        db
+          .update(skillCategories)
+          .set({ sortOrder: item.sortOrder })
+          .where(eq(skillCategories.id, item.id))
+      )
+    )
     
     revalidatePath('/')
     revalidatePath('/dashboard')
+    revalidatePath('/dashboard/skills')
     return { success: true }
   } catch (error) {
     return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
@@ -92,7 +102,10 @@ export async function reorderSkillCategories(items: { id: string, sortOrder: num
 
 export async function getSkills() {
   try {
-    const data = await db.select().from(skills).orderBy(asc(skills.sortOrder))
+    const data = await db
+      .select()
+      .from(skills)
+      .orderBy(asc(skills.sortOrder), asc(skills.id))
     return { success: true, data }
   } catch (error) {
     return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
@@ -102,8 +115,14 @@ export async function getSkills() {
 export async function getSkillsByCategory() {
   try {
     // Fetch all categories and skills, returning a grouped structure.
-    const allCategories = await db.select().from(skillCategories).orderBy(asc(skillCategories.sortOrder))
-    const allSkills = await db.select().from(skills).orderBy(asc(skills.sortOrder))
+    const allCategories = await db
+      .select()
+      .from(skillCategories)
+      .orderBy(asc(skillCategories.sortOrder), asc(skillCategories.id))
+    const allSkills = await db
+      .select()
+      .from(skills)
+      .orderBy(asc(skills.sortOrder), asc(skills.id))
     
     // Group skills by categoryId
     const grouped = allCategories.map(category => {
@@ -129,6 +148,7 @@ export async function createSkill(formData: unknown) {
     
     revalidatePath('/')
     revalidatePath('/dashboard')
+    revalidatePath('/dashboard/skills')
     return { success: true }
   } catch (error) {
     return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
@@ -145,6 +165,7 @@ export async function updateSkill(id: string, formData: unknown) {
     
     revalidatePath('/')
     revalidatePath('/dashboard')
+    revalidatePath('/dashboard/skills')
     return { success: true }
   } catch (error) {
     return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
@@ -160,6 +181,7 @@ export async function deleteSkill(id: string) {
     
     revalidatePath('/')
     revalidatePath('/dashboard')
+    revalidatePath('/dashboard/skills')
     return { success: true }
   } catch (error) {
     return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
@@ -171,14 +193,18 @@ export async function reorderSkills(items: { id: string, sortOrder: number }[]) 
     const session = await auth()
     if (!session) throw new Error('Unauthorized')
 
-    await db.transaction(async (tx) => {
-      for (const item of items) {
-        await tx.update(skills).set({ sortOrder: item.sortOrder }).where(eq(skills.id, item.id))
-      }
-    })
+    await Promise.all(
+      items.map((item) =>
+        db
+          .update(skills)
+          .set({ sortOrder: item.sortOrder })
+          .where(eq(skills.id, item.id))
+      )
+    )
     
     revalidatePath('/')
     revalidatePath('/dashboard')
+    revalidatePath('/dashboard/skills')
     return { success: true }
   } catch (error) {
     return { success: false, error: (error instanceof Error ? error.message : "Unknown error") }
