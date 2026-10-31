@@ -19,6 +19,11 @@ export type NewSkillCategory = InferInsertModel<typeof schema.skillCategories>;
 export type Skill = InferSelectModel<typeof schema.skills>;
 export type NewSkill = InferInsertModel<typeof schema.skills>;
 
+export type SkillGroup = {
+  category: SkillCategory;
+  skills: Skill[];
+};
+
 export type Experience = InferSelectModel<typeof schema.experiences>;
 export type NewExperience = InferInsertModel<typeof schema.experiences>;
 

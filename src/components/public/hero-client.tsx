@@ -34,23 +34,42 @@ const fallbackSkillGroups: SkillGroup[] = [
 ];
 
 interface HeroClientProps {
-  name: string;
+  firstName?: string;
+  lastName?: string;
+  name?: string;
   title: string;
   bio: string;
   location: string | null;
   avatarUrl: string | null;
   skillGroups?: SkillGroup[];
+  stats?: {
+    experienceYears: string;
+    projectsCount: string;
+    techCount: string;
+  };
+  isDashboardPreview?: boolean;
 }
 
 export function HeroClient({
+  firstName,
+  lastName,
   name,
   title,
   bio,
   location,
   avatarUrl,
   skillGroups = [],
+  stats = {
+    experienceYears: "2+",
+    projectsCount: "15+",
+    techCount: "10+",
+  },
+  isDashboardPreview = false,
 }: HeroClientProps) {
-  const nameParts = name.split(" ");
+  const fallbackParts = (name || "Tonmoy Sarker").split(" ");
+  const displayFirstName = firstName ?? fallbackParts[0] ?? "Tonmoy";
+  const displayLastName = lastName ?? fallbackParts.slice(1).join(" ");
+  const fullName = [displayFirstName, displayLastName].filter(Boolean).join(" ") || "Tonmoy Sarker";
 
   // Filter non-empty categories and sort ascending by skill count:
   // Fewer skills -> smaller inner circle; More skills -> larger outer circle
@@ -84,9 +103,15 @@ export function HeroClient({
   const ORBIT_SIZE = (maxRadius + 26) * 2;
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden">
+    <section
+      className={`relative ${
+        isDashboardPreview
+          ? "rounded-3xl border border-slate-200/90 dark:border-white/12 bg-white/80 dark:bg-[#06070b] p-6 sm:p-10 overflow-hidden shadow-lg"
+          : "min-h-screen flex items-center overflow-hidden"
+      }`}
+    >
       {/* ── Main content ── */}
-      <div className="container mx-auto px-4 md:px-8 relative z-10 py-12">
+      <div className={`${isDashboardPreview ? "w-full" : "container mx-auto px-4 md:px-8 py-12"} relative z-10`}>
         <div className="flex flex-col-reverse lg:flex-row items-center gap-8 lg:gap-4">
 
           {/* ──────── LEFT TEXT (60%) ──────── */}
@@ -98,12 +123,14 @@ export function HeroClient({
                 Hi, I&apos;m
               </p>
               <h1 className="font-black tracking-tighter leading-[0.9] text-foreground">
-                <span className="block text-6xl sm:text-7xl md:text-8xl">
-                  {nameParts[0]}
+                <span className="block text-5xl sm:text-7xl md:text-8xl">
+                  {displayFirstName}
                 </span>
-                <span className="block text-6xl sm:text-7xl md:text-8xl text-primary">
-                  {nameParts.slice(1).join(" ")}
-                </span>
+                {displayLastName && (
+                  <span className="block text-5xl sm:text-7xl md:text-8xl text-primary">
+                    {displayLastName}
+                  </span>
+                )}
               </h1>
               <div className="flex items-center gap-3 pt-1">
                 <div className="h-0.5 w-8 bg-primary rounded-full" />
@@ -145,12 +172,12 @@ export function HeroClient({
               </Link>
             </div>
 
-            {/* Stats row */}
+            {/* Dynamic Stats row */}
             <div className="flex flex-wrap gap-8 pt-4">
               {[
-                { value: "2+", label: "Years Experience" },
-                { value: "15+", label: "Projects Built" },
-                { value: "10+", label: "Technologies" },
+                { value: stats.experienceYears, label: "Years Experience" },
+                { value: stats.projectsCount, label: "Projects Built" },
+                { value: stats.techCount, label: "Technologies" },
               ].map(({ value, label }) => (
                 <div key={label}>
                   <p className="text-2xl font-black text-foreground">{value}</p>
@@ -161,7 +188,11 @@ export function HeroClient({
           </div>
 
           {/* ──────── RIGHT ORBIT (40%) ──────── */}
-          <div className="w-full lg:w-[40%] flex items-center justify-center mt-10 lg:mt-0 xl:scale-105 2xl:scale-115 transition-transform duration-500 origin-center">
+          <div
+            className={`w-full lg:w-[40%] flex items-center justify-center mt-10 lg:mt-0 ${
+              isDashboardPreview ? "scale-90 xl:scale-95" : "xl:scale-105 2xl:scale-115"
+            } transition-transform duration-500 origin-center`}
+          >
             {/* Outer container — exact size to hold all category rings */}
             <div
               className="relative shrink-0 flex items-center justify-center"
@@ -221,7 +252,7 @@ export function HeroClient({
                   {avatarUrl ? (
                     <Image
                       src={avatarUrl}
-                      alt={name}
+                      alt={fullName}
                       fill
                       unoptimized
                       className="object-cover"
@@ -229,7 +260,7 @@ export function HeroClient({
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-6xl font-black text-primary/20 select-none">
-                      {name.charAt(0)}
+                      {displayFirstName.charAt(0)}
                     </div>
                   )}
                 </div>

@@ -27,7 +27,7 @@ export default async function DashboardLayout({
       />
 
       {/* Sidebar Container */}
-      <div className="fixed inset-y-0 left-0 z-50 w-[260px] transform -translate-x-full transition-transform duration-300 ease-in-out peer-checked:translate-x-0 md:relative md:translate-x-0">
+      <div className="fixed inset-y-0 left-0 z-50 w-65 transform -translate-x-full transition-transform duration-300 ease-in-out peer-checked:translate-x-0 md:relative md:translate-x-0">
         <Sidebar user={session.user} />
       </div>
 
@@ -35,7 +35,7 @@ export default async function DashboardLayout({
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         <DashboardHeader user={session.user} />
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-muted/10">
-          <div className="mx-auto max-w-6xl animate-fade-in-up">
+          <div className="mx-auto animate-fade-in-up">
             {children}
           </div>
         </main>

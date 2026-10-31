@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
-  LayoutDashboard, User, FolderKanban, Zap, 
+  LayoutDashboard, User, Sparkles, Share2, FolderKanban, Zap, 
   Briefcase, GraduationCap, Image as ImageIcon, 
   FileText, MessageSquare, Settings, ExternalLink, 
   LogOut 
@@ -16,7 +16,9 @@ interface SidebarProps {
 
 const navItems = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-  { href: '/dashboard/profile', label: 'Profile', icon: User },
+  { href: '/dashboard/profile', label: 'Hero Profile', icon: User },
+  { href: '/dashboard/about', label: 'About Me', icon: Sparkles },
+  { href: '/dashboard/contact-social', label: 'Contact & Social', icon: Share2 },
   { href: '/dashboard/projects', label: 'Projects', icon: FolderKanban },
   { href: '/dashboard/skills', label: 'Skills', icon: Zap },
   { href: '/dashboard/experience', label: 'Experience', icon: Briefcase },
