@@ -2,7 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { getProfile } from "@/actions/profile";
 import { SectionHeading } from "./section-heading";
-import { MapPin, Github, Linkedin, Twitter, Facebook, Code2, Briefcase, GraduationCap } from "lucide-react";
+import {
+  MapPin,
+  Github,
+  Linkedin,
+  Twitter,
+  Facebook,
+  Code2,
+  Briefcase,
+  GraduationCap,
+} from "lucide-react";
 
 export async function About() {
   const result = await getProfile();
@@ -35,8 +44,12 @@ export async function About() {
                   <div className="w-24 h-24 rounded-full bg-primary/20 text-primary flex items-center justify-center text-3xl font-bold font-mono shadow-inner mb-4">
                     TS
                   </div>
-                  <h4 className="font-semibold text-lg text-foreground">{profile?.name || "Tonmoy Sarker"}</h4>
-                  <p className="text-xs text-muted-foreground mt-1">{profile?.title || "Software Programmer"}</p>
+                  <h4 className="font-semibold text-lg text-foreground">
+                    {profile?.name || "Tonmoy Sarker"}
+                  </h4>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {profile?.title || "Software Programmer"}
+                  </p>
                 </div>
               )}
             </div>
@@ -45,12 +58,24 @@ export async function About() {
           {/* Description Content */}
           <div className="md:col-span-7 space-y-6">
             <div className="space-y-2">
-              <h3 className="text-2xl font-bold tracking-tight text-foreground">
-                Hello, I&apos;m {profile?.name || "Tonmoy Sarker"}
+              <h3 className="text-3xl font-bold tracking-tight text-foreground">
+               {profile?.name || "Tonmoy Sarker"}
               </h3>
+
+              {/* Title or Position */}
               <p className="text-primary font-medium text-base">
-                {profile?.title || "Software Programmer at Cansoft Technology"}
+                {profile?.title || "Software Programmer"}
               </p>
+
+              {/* Location */}
+              <div className="flex items-center text-muted-foreground gap-2 pt-1 text-sm">
+                <MapPin size={16} className="text-primary shrink-0" />
+                <span>
+                  {profile?.location || "Bogura, Rajshahi, Bangladesh"}
+                </span>
+              </div>
+              
+              
             </div>
 
             <div className="prose prose-neutral max-w-none text-muted-foreground text-sm sm:text-base leading-relaxed space-y-3">
@@ -60,33 +85,12 @@ export async function About() {
               </p>
             </div>
 
-            {/* Quick Highlights */}
-            <div className="grid grid-cols-3 gap-3 pt-2">
-              <div className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl text-center shadow-xs transition-colors">
-                <Code2 className="w-5 h-5 mx-auto text-primary mb-1" />
-                <div className="text-xs text-muted-foreground font-medium">Stack</div>
-                <div className="text-sm font-semibold text-foreground">Full-Stack</div>
-              </div>
-              <div className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl text-center shadow-xs transition-colors">
-                <Briefcase className="w-5 h-5 mx-auto text-primary mb-1" />
-                <div className="text-xs text-muted-foreground font-medium">Experience</div>
-                <div className="text-sm font-semibold text-foreground">Cansoft Tech</div>
-              </div>
-              <div className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl text-center shadow-xs transition-colors">
-                <GraduationCap className="w-5 h-5 mx-auto text-primary mb-1" />
-                <div className="text-xs text-muted-foreground font-medium">Education</div>
-                <div className="text-sm font-semibold text-foreground">BPI CST</div>
-              </div>
-            </div>
-
-            <div className="flex items-center text-muted-foreground gap-2 pt-1 text-sm">
-              <MapPin size={16} className="text-primary shrink-0" />
-              <span>{profile?.location || "Bogura, Rajshahi, Bangladesh"}</span>
-            </div>
-
+            {/* Social connect pills */}
             <div className="flex gap-3 pt-2">
               <Link
-                href={profile?.githubUrl || "https://github.com/TonmoySarker-BD"}
+                href={
+                  profile?.githubUrl || "https://github.com/TonmoySarker-BD"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-all shadow-xs"
@@ -95,7 +99,10 @@ export async function About() {
                 <Github size={18} />
               </Link>
               <Link
-                href={profile?.linkedinUrl || "https://linkedin.com/in/tonmoysarkerbd"}
+                href={
+                  profile?.linkedinUrl ||
+                  "https://linkedin.com/in/tonmoysarkerbd"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-all shadow-xs"
@@ -104,7 +111,9 @@ export async function About() {
                 <Linkedin size={18} />
               </Link>
               <Link
-                href={profile?.twitterUrl || "https://twitter.com/tonmoysarkerbd"}
+                href={
+                  profile?.twitterUrl || "https://twitter.com/tonmoysarkerbd"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-all shadow-xs"
@@ -113,7 +122,9 @@ export async function About() {
                 <Twitter size={18} />
               </Link>
               <Link
-                href={profile?.facebookUrl || "https://facebook.com/tonmoysarkerbd"}
+                href={
+                  profile?.facebookUrl || "https://facebook.com/tonmoysarkerbd"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-all shadow-xs"
@@ -121,6 +132,37 @@ export async function About() {
               >
                 <Facebook size={18} />
               </Link>
+            </div>
+
+            {/* Quick Highlights */}
+            <div className="grid grid-cols-3 gap-3 pt-2">
+              <div className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl text-center shadow-xs transition-colors">
+                <Code2 className="w-5 h-5 mx-auto text-primary mb-1" />
+                <div className="text-xs text-muted-foreground font-medium">
+                  Stack
+                </div>
+                <div className="text-sm font-semibold text-foreground">
+                  Full-Stack
+                </div>
+              </div>
+              <div className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl text-center shadow-xs transition-colors">
+                <Briefcase className="w-5 h-5 mx-auto text-primary mb-1" />
+                <div className="text-xs text-muted-foreground font-medium">
+                  Experience
+                </div>
+                <div className="text-sm font-semibold text-foreground">
+                  Cansoft Tech
+                </div>
+              </div>
+              <div className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl text-center shadow-xs transition-colors">
+                <GraduationCap className="w-5 h-5 mx-auto text-primary mb-1" />
+                <div className="text-xs text-muted-foreground font-medium">
+                  Education
+                </div>
+                <div className="text-sm font-semibold text-foreground">
+                  BPI CST
+                </div>
+              </div>
             </div>
           </div>
         </div>
