@@ -46,13 +46,18 @@ export const skillSchema = z.object({
 
 export const experienceSchema = z.object({
   company: z.string().min(1, "Company is required"),
-  role: z.string().min(1, "Role is required"),
-  description: z.string().optional(),
+  role: z.string().min(1, "Professional title is required"),
+  description: z.string().optional().nullable(),
   startDate: z.string().min(1, "Start date is required"),
-  endDate: z.string().optional(),
+  endDate: z.string().optional().nullable(),
   isCurrent: z.boolean().optional(),
-  logoUrl: z.string().url().optional().or(z.literal('')),
+  logoUrl: z.string().url().optional().or(z.literal('')).nullable(),
   sortOrder: z.number().int().optional(),
+  employmentType: z.string().optional().nullable(),
+  companyUrl: z.string().url().optional().or(z.literal('')).nullable(),
+  location: z.string().optional().nullable(),
+  workType: z.enum(["Onsite", "Remote", "Hybrid", "Contractual"]).optional().or(z.literal('')).nullable(),
+  techStack: z.array(z.string()).optional(),
 });
 
 export const educationSchema = z.object({
