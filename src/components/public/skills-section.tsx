@@ -81,7 +81,7 @@ export async function SkillsSection() {
                 {/* Subtle corner glow on hover */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-gradient-to-br from-primary/10 via-violet-500/10 to-transparent opacity-0 group-hover/cat:opacity-100 transition-opacity duration-300"
+                  className="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-linear-to-br from-primary/10 via-violet-500/10 to-transparent opacity-0 group-hover/cat:opacity-100 transition-opacity duration-300"
                 />
 
                 <div>
@@ -99,7 +99,7 @@ export async function SkillsSection() {
                           />
                         </div>
                       ) : (
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary/15 to-violet-500/10 dark:from-violet-500/20 dark:to-cyan-500/10 border border-primary/20 dark:border-violet-400/20 text-primary dark:text-violet-300 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-linear-to-br from-primary/15 to-violet-500/10 dark:from-violet-500/20 dark:to-cyan-500/10 border border-primary/20 dark:border-violet-400/20 text-primary dark:text-violet-300 flex items-center justify-center shrink-0">
                           <CategoryBadgeIcon name={cat.name} />
                         </div>
                       )}
@@ -115,7 +115,7 @@ export async function SkillsSection() {
                       </div>
                     </div>
 
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.05] text-muted-foreground border border-slate-200/70 dark:border-white/10 shrink-0">
+                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 text-muted-foreground border border-slate-200/70 dark:border-white/10 shrink-0">
                       {skills.length} {skills.length === 1 ? "skill" : "skills"}
                     </span>
                   </div>

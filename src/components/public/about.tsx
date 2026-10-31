@@ -17,7 +17,7 @@ export async function About() {
           subtitle="A quick introduction into my background, technical passion, and approach."
         />
 
-        <div className="mt-14 grid md:grid-cols-12 gap-12 items-center max-w-5xl mx-auto">
+        <div className="mt-14 grid md:grid-cols-12 gap-12 items-center mx-auto">
           {/* Avatar / Visual Card */}
           <div className="md:col-span-5">
             <div className="relative aspect-square max-w-sm mx-auto w-full rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/15 bg-white/90 dark:bg-[#0b0e18] hover:border-violet-500/50 dark:hover:border-violet-400/50 transition-colors shadow-sm group">
@@ -31,7 +31,7 @@ export async function About() {
                   priority
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary p-8 text-center">
+                <div className="w-full h-full flex flex-col items-center justify-center bg-linear-to-br from-primary/10 via-background to-secondary p-8 text-center">
                   <div className="w-24 h-24 rounded-full bg-primary/20 text-primary flex items-center justify-center text-3xl font-bold font-mono shadow-inner mb-4">
                     TS
                   </div>

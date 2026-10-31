@@ -85,7 +85,7 @@ export async function ExperienceSection() {
           subtitle="Building production software and shipping real products."
         />
 
-        <div className="mt-16 space-y-0 max-w-5xl mx-auto">
+        <div className="mt-16 space-y-0 mx-auto">
           {experiences.map((exp, index) => {
             const meta = companyMeta[exp.company] ?? {
               type: "Software Engineering",

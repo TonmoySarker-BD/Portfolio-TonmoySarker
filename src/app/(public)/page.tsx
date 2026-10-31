@@ -121,7 +121,7 @@ export default async function HomePage() {
             subtitle="Have a project in mind, a question, or want to explore collaboration?"
           />
 
-          <div className="mt-16 grid md:grid-cols-5 gap-12 max-w-5xl mx-auto">
+          <div className="mt-16 grid md:grid-cols-4 gap-12 mx-auto">
             <div className="md:col-span-2 space-y-8">
               <div>
                 <h3 className="text-2xl font-bold mb-3 tracking-tight text-foreground">
@@ -197,7 +197,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <ContactForm />
             </div>
           </div>

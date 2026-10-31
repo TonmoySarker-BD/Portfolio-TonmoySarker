@@ -47,7 +47,7 @@ export async function EducationSection() {
           subtitle="Formal engineering education, core computer science training, and academic credentials."
         />
 
-        <div className="max-w-4xl mx-auto mt-12 grid gap-8">
+        <div className="mx-auto mt-12 grid gap-8">
           {educationList.map((edu) => {
             const coursework =
               courseworkByDegree[edu.degree || "Diploma in Engineering"] || [
