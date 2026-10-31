@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { toast } from "sonner";
 import {
   Save,
@@ -10,10 +9,6 @@ import {
   ImageIcon,
   Edit,
   X,
-  Briefcase,
-  FolderKanban,
-  Zap,
-  ExternalLink,
 } from "lucide-react";
 import { getHeroSectionData, updateHeroConfig } from "@/actions/profile";
 import { MediaPickerDrawer } from "@/components/dashboard/media-picker-drawer";
