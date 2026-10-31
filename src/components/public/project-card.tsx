@@ -16,11 +16,11 @@ type ProjectProps = {
 
 export function ProjectCard({ project }: ProjectProps) {
   return (
-    <div className="group bg-card border rounded-xl overflow-hidden shadow-xs hover:shadow-lg hover:border-primary/40 transition-all duration-300 hover:-translate-y-1 flex flex-col h-full">
+    <div className="group bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg hover:border-violet-500/50 dark:hover:border-violet-400/50 transition-all duration-300 hover:-translate-y-1 flex flex-col h-full">
       {/* Thumbnail or Gradient Fallback */}
       <Link
         href={`/projects/${project.slug}`}
-        className="block relative aspect-video overflow-hidden bg-muted border-b"
+        className="block relative aspect-video overflow-hidden bg-slate-100/80 dark:bg-[#0a0d18] border-b border-slate-200/80 dark:border-white/10"
       >
         {project.thumbnailUrl ? (
           <Image
@@ -56,20 +56,20 @@ export function ProjectCard({ project }: ProjectProps) {
           {project.techStack?.slice(0, 4).map((tech) => (
             <span
               key={tech}
-              className="px-2.5 py-1 bg-secondary text-secondary-foreground rounded-md text-xs font-medium"
+              className="px-2.5 py-1 bg-secondary dark:bg-white/[0.06] text-secondary-foreground dark:text-slate-200 dark:border dark:border-white/10 rounded-md text-xs font-medium"
             >
               {tech}
             </span>
           ))}
           {project.techStack?.length > 4 && (
-            <span className="px-2 py-1 bg-secondary/60 text-muted-foreground rounded-md text-xs font-medium">
+            <span className="px-2 py-1 bg-secondary/60 dark:bg-white/[0.04] text-muted-foreground dark:border dark:border-white/10 rounded-md text-xs font-medium">
               +{project.techStack.length - 4}
             </span>
           )}
         </div>
 
         {/* Action Links */}
-        <div className="flex items-center justify-between pt-4 border-t border-border mt-auto text-sm">
+        <div className="flex items-center justify-between pt-4 border-t border-border dark:border-white/10 mt-auto text-sm">
           {project.liveUrl ? (
             <Link
               href={project.liveUrl}

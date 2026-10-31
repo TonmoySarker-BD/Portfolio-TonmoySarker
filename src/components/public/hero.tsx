@@ -1,20 +1,29 @@
-import { getProfile } from "@/actions/profile";
+import { getHeroSectionData } from "@/actions/profile";
 import { HeroClient } from "./hero-client";
+import { DEFAULT_HERO_CONFIG } from "@/lib/portfolio-config";
 
 export async function Hero() {
-  const result = await getProfile();
-  const profile = result.success ? result.data : null;
+  const result = await getHeroSectionData();
+  const data = result.success ? result.data : null;
+
+  const hero = data?.hero || DEFAULT_HERO_CONFIG;
 
   return (
     <HeroClient
-      name={profile?.name || "Tonmoy Sarker"}
-      title={profile?.title || "Software Programmer at Cansoft Technology"}
-      bio={
-        profile?.bio ||
-        "I build pixel-perfect, engaging, and accessible digital experiences. Experienced in modern web technologies with a focus on scalable architecture and clean design."
+      firstName={hero.firstName}
+      lastName={hero.lastName}
+      title={hero.title}
+      bio={hero.description}
+      location={data?.location ?? null}
+      avatarUrl={hero.heroImage || null}
+      skillGroups={data?.skillGroups || []}
+      stats={
+        data?.stats || {
+          experienceYears: "2+",
+          projectsCount: "15+",
+          techCount: "10+",
+        }
       }
-      location={profile?.location ?? null}
-      avatarUrl={profile?.avatarUrl ?? null}
     />
   );
 }

@@ -19,8 +19,23 @@ export type NewSkillCategory = InferInsertModel<typeof schema.skillCategories>;
 export type Skill = InferSelectModel<typeof schema.skills>;
 export type NewSkill = InferInsertModel<typeof schema.skills>;
 
-export type Experience = InferSelectModel<typeof schema.experiences>;
+export type SkillGroup = {
+  category: SkillCategory;
+  skills: Skill[];
+};
+
+export type ExperienceRow = InferSelectModel<typeof schema.experiences>;
 export type NewExperience = InferInsertModel<typeof schema.experiences>;
+
+export type WorkType = 'Onsite' | 'Remote' | 'Hybrid' | 'Contractual';
+
+export type Experience = ExperienceRow & {
+  employmentType?: string | null;
+  companyUrl?: string | null;
+  location?: string | null;
+  workType?: WorkType | string | null;
+  techStack?: string[];
+};
 
 export type Education = InferSelectModel<typeof schema.education>;
 export type NewEducation = InferInsertModel<typeof schema.education>;

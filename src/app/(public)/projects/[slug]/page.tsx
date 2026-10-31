@@ -50,7 +50,7 @@ export default async function ProjectDetailPage({ params }: Props) {
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{project.title}</h1>
           <p className="text-xl text-muted-foreground">{project.description}</p>
           
-          <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-border">
+          <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-border dark:border-white/15">
             {project.createdAt && (
               <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <Calendar size={16} />
@@ -64,7 +64,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-4 py-2 bg-secondary text-secondary-foreground rounded-md text-sm font-medium hover:bg-secondary/80 transition-colors"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-secondary dark:bg-[#0b0e18] text-secondary-foreground border border-transparent dark:border-white/15 dark:hover:border-violet-400/50 rounded-xl text-sm font-medium hover:bg-secondary/80 transition-colors"
                 >
                   <Github size={16} />
                   Code
@@ -75,7 +75,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 transition-colors"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 transition-colors"
                 >
                   <ExternalLink size={16} />
                   Live Preview
@@ -86,7 +86,7 @@ export default async function ProjectDetailPage({ params }: Props) {
         </header>
 
         {project.thumbnailUrl && (
-          <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-muted mb-12 border shadow-sm">
+          <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-muted dark:bg-[#0b0e18] mb-12 border border-border dark:border-white/15 shadow-sm">
             <Image
               src={project.thumbnailUrl}
               alt={project.title}
@@ -99,7 +99,7 @@ export default async function ProjectDetailPage({ params }: Props) {
         )}
 
         <div className="grid md:grid-cols-4 gap-10">
-          <div className="md:col-span-3 prose prose-neutral max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-primary/80">
+          <div className="md:col-span-3 prose prose-neutral dark:prose-invert max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-primary/80">
             {/* If longDescription is markdown, you'd parse it here. For now just render text. */}
             <div className="whitespace-pre-wrap leading-relaxed">
               {project.longDescription || project.description}
@@ -107,13 +107,13 @@ export default async function ProjectDetailPage({ params }: Props) {
           </div>
           
           <aside className="space-y-8">
-            <div className="bg-muted/50 p-6 rounded-xl border">
+            <div className="bg-muted/50 dark:bg-[#0b0e18] p-6 rounded-2xl border border-border dark:border-white/15 hover:border-primary/40 dark:hover:border-violet-400/50 transition-colors">
               <h3 className="font-semibold text-lg mb-4">Tech Stack</h3>
               <div className="flex flex-wrap gap-2">
                 {(project.techStack as string[] || []).map((tech: string) => (
                   <span
                     key={tech}
-                    className="px-2.5 py-1 bg-background border rounded-md text-sm font-medium"
+                    className="px-2.5 py-1 bg-background dark:bg-[#0a0d18] border border-border dark:border-white/15 rounded-lg text-sm font-medium"
                   >
                     {tech}
                   </span>

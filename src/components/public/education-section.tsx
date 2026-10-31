@@ -39,7 +39,7 @@ export async function EducationSection() {
   };
 
   return (
-    <section id="education" className="py-24 border-t border-border/50">
+    <section id="education" className="py-24">
       <div className="container mx-auto px-4 md:px-6">
         <SectionHeading
           eyebrow="Academic"
@@ -47,7 +47,7 @@ export async function EducationSection() {
           subtitle="Formal engineering education, core computer science training, and academic credentials."
         />
 
-        <div className="max-w-4xl mx-auto mt-12 grid gap-8">
+        <div className="mx-auto mt-12 grid gap-8">
           {educationList.map((edu) => {
             const coursework =
               courseworkByDegree[edu.degree || "Diploma in Engineering"] || [
@@ -60,10 +60,8 @@ export async function EducationSection() {
             return (
               <div
                 key={edu.id}
-                className="relative group bg-card border border-border/70 hover:border-primary/50 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 overflow-hidden"
+                className="relative group bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 rounded-2xl p-6 sm:p-8 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 overflow-hidden"
               >
-                {/* Subtle Decorative Accent Background */}
-                <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10 group-hover:bg-primary/10 transition-colors" />
 
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                   {/* Left Column: Icon & Details */}
@@ -143,7 +141,7 @@ export async function EducationSection() {
                       {coursework.map((course) => (
                         <span
                           key={course}
-                          className="px-3 py-1 rounded-lg text-xs font-medium bg-secondary text-secondary-foreground border border-border/50 hover:border-primary/40 transition-colors"
+                          className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100/80 dark:bg-[#0a0d18] text-secondary-foreground border border-slate-200/80 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 transition-colors"
                         >
                           {course}
                         </span>

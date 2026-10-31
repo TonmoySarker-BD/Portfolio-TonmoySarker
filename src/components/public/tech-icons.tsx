@@ -73,23 +73,11 @@ export function TechIcon({ name, className = "w-6 h-6" }: { name: string; classN
   if (normalized.includes("express")) {
     return (
       <svg className={className} viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+        <rect width="128" height="128" rx="24" fill="currentColor" className="text-slate-900 dark:text-white/15" />
         <path
-          d="M24 64c0-22.091 17.909-40 40-40s40 17.909 40 40-17.909 40-40 40-40-17.909-40-40z"
-          fill="currentColor"
-          className="text-muted/40"
+          d="M26 42h34v9H36v10h21v8H36v11h25v9H26V42zm46 0h11l11 16 11-16h11L99 65l18 24h-11L94 72 82 89H71l18-24-17-23z"
+          fill="white"
         />
-        <text
-          x="64"
-          y="72"
-          fontSize="24"
-          fontWeight="bold"
-          textAnchor="middle"
-          fill="currentColor"
-          className="text-foreground"
-          fontFamily="system-ui, sans-serif"
-        >
-          ex
-        </text>
       </svg>
     );
   }
@@ -126,6 +114,19 @@ export function TechIcon({ name, className = "w-6 h-6" }: { name: string; classN
     );
   }
 
+  // Mongoose (must come before generic "mongo" match)
+  if (normalized.includes("mongoose")) {
+    return (
+      <svg className={className} viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+        <rect width="128" height="128" rx="24" fill="#880000" />
+        <path
+          d="M26 88V40h13l15 26 15-26h13v48H70V59L57 81h-6L38 59v29H26zm66-14c0-6.6 5.4-12 12-12s12 5.4 12 12-5.4 12-12 12-12-5.4-12-12z"
+          fill="#ffffff"
+        />
+      </svg>
+    );
+  }
+
   // MongoDB
   if (normalized.includes("mongo")) {
     return (
@@ -133,18 +134,6 @@ export function TechIcon({ name, className = "w-6 h-6" }: { name: string; classN
         <path
           d="M65.7 13.2c-1.3-1.6-3.5-1.6-4.8 0-9.2 11.2-31.5 41.5-31.5 69.8 0 24.3 15.5 43.1 33.6 44.9v-114.7zm-2.8 114.7c18.1-1.8 33.6-20.6 33.6-44.9 0-28.3-22.3-58.6-31.5-69.8-1.3-1.6-3.5-1.6-4.8 0L62.9 127.9z"
           fill="#47A248"
-        />
-      </svg>
-    );
-  }
-
-  // Mongoose
-  if (normalized.includes("mongoose")) {
-    return (
-      <svg className={className} viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
-        <path
-          d="M96 32c-6.6 0-12 5.4-12 12v40c0 6.6 5.4 12 12 12s12-5.4 12-12V44c0-6.6-5.4-12-12-12zm-32 8c-6.6 0-12 5.4-12 12v32c0 6.6 5.4 12 12 12s12-5.4 12-12V52c0-6.6-5.4-12-12-12zm-32 8c-6.6 0-12 5.4-12 12v24c0 6.6 5.4 12 12 12s12-5.4 12-12V60c0-6.6-5.4-12-12-12z"
-          fill="#880000"
         />
       </svg>
     );

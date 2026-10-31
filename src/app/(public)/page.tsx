@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Mail, MapPin, Phone, Github, Linkedin } from "lucide-react";
+import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import { Hero } from "@/components/public/hero";
 import { About } from "@/components/public/about";
 import { SkillsSection } from "@/components/public/skills-section";
@@ -11,13 +11,17 @@ import { ContactForm } from "@/components/public/contact-form";
 import { SectionHeading } from "@/components/public/section-heading";
 import { getFeaturedProjects } from "@/actions/projects";
 import { getFeaturedPhotos } from "@/actions/photos";
-import { getProfile } from "@/actions/profile";
+import { getContactSocialConfig } from "@/actions/profile";
+import {
+  DEFAULT_CONTACT_SOCIAL_CONFIG,
+  RenderSocialIcon,
+} from "@/lib/portfolio-config";
 
 export default async function HomePage() {
-  const [projectsResult, photosResult, profileResult] = await Promise.all([
+  const [projectsResult, photosResult, contactResult] = await Promise.all([
     getFeaturedProjects(),
     getFeaturedPhotos(6),
-    getProfile(),
+    getContactSocialConfig(),
   ]);
 
   // Fallback projects if DB has not been seeded yet
@@ -41,7 +45,10 @@ export default async function HomePage() {
       : fallbackProjects;
 
   const featuredPhotos = photosResult.success ? photosResult.data || [] : [];
-  const profile = profileResult.success ? profileResult.data : null;
+  const contactConfig =
+    contactResult.success && contactResult.data
+      ? contactResult.data
+      : DEFAULT_CONTACT_SOCIAL_CONFIG;
 
   return (
     <>
@@ -113,7 +120,7 @@ export default async function HomePage() {
       )}
 
       {/* Contact Section */}
-      <section id="contact" className="py-24 bg-muted/30 border-t border-border/50">
+      <section id="contact" className="py-24">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
             eyebrow="Connect"
@@ -121,7 +128,7 @@ export default async function HomePage() {
             subtitle="Have a project in mind, a question, or want to explore collaboration?"
           />
 
-          <div className="mt-16 grid md:grid-cols-5 gap-12 max-w-5xl mx-auto">
+          <div className="mt-16 grid md:grid-cols-4 gap-12 mx-auto">
             <div className="md:col-span-2 space-y-8">
               <div>
                 <h3 className="text-2xl font-bold mb-3 tracking-tight text-foreground">
@@ -134,70 +141,73 @@ export default async function HomePage() {
               </div>
 
               <div className="space-y-4 text-sm">
-                <div className="flex items-start gap-3.5">
-                  <div className="p-2.5 bg-primary/10 text-primary rounded-lg shrink-0">
-                    <Mail size={18} />
+                {contactConfig.email && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="p-2.5 bg-primary/10 text-primary rounded-lg shrink-0">
+                      <Mail size={18} />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-foreground">Email</h4>
+                      <a
+                        href={`mailto:${contactConfig.email}`}
+                        className="text-muted-foreground hover:text-primary transition-colors text-xs sm:text-sm"
+                      >
+                        {contactConfig.email}
+                      </a>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground">Email</h4>
-                    <a
-                      href={`mailto:${profile?.email || "tonmoysarkerbd@gmail.com"}`}
-                      className="text-muted-foreground hover:text-primary transition-colors text-xs sm:text-sm"
-                    >
-                      {profile?.email || "tonmoysarkerbd@gmail.com"}
-                    </a>
-                  </div>
-                </div>
+                )}
 
-                <div className="flex items-start gap-3.5">
-                  <div className="p-2.5 bg-primary/10 text-primary rounded-lg shrink-0">
-                    <MapPin size={18} />
+                {contactConfig.location && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="p-2.5 bg-primary/10 text-primary rounded-lg shrink-0">
+                      <MapPin size={18} />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-foreground">Location</h4>
+                      <p className="text-muted-foreground text-xs sm:text-sm">
+                        {contactConfig.location}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground">Location</h4>
-                    <p className="text-muted-foreground text-xs sm:text-sm">
-                      {profile?.location || "Bogura, Rajshahi, Bangladesh"}
-                    </p>
-                  </div>
-                </div>
+                )}
 
-                {profile?.phone && (
+                {contactConfig.phone && (
                   <div className="flex items-start gap-3.5">
                     <div className="p-2.5 bg-primary/10 text-primary rounded-lg shrink-0">
                       <Phone size={18} />
                     </div>
                     <div>
                       <h4 className="font-semibold text-foreground">Phone</h4>
-                      <p className="text-muted-foreground text-xs sm:text-sm">{profile.phone}</p>
+                      <p className="text-muted-foreground text-xs sm:text-sm">
+                        {contactConfig.phone}
+                      </p>
                     </div>
                   </div>
                 )}
               </div>
 
               {/* Social connect pills */}
-              <div className="pt-2 flex gap-3">
-                <Link
-                  href={profile?.githubUrl || "https://github.com/TonmoySarker-BD"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 bg-card border rounded-lg hover:border-primary hover:text-primary transition-colors text-muted-foreground"
-                  aria-label="GitHub Profile"
-                >
-                  <Github size={18} />
-                </Link>
-                <Link
-                  href={profile?.linkedinUrl || "https://linkedin.com/in/tonmoysarkerbd"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 bg-card border rounded-lg hover:border-primary hover:text-primary transition-colors text-muted-foreground"
-                  aria-label="LinkedIn Profile"
-                >
-                  <Linkedin size={18} />
-                </Link>
-              </div>
+              {contactConfig.socials.length > 0 && (
+                <div className="pt-2 flex flex-wrap gap-3">
+                  {contactConfig.socials.map((social) => (
+                    <Link
+                      key={social.id}
+                      href={social.url || "#"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2.5 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:text-primary transition-colors text-muted-foreground inline-flex items-center justify-center"
+                      aria-label={social.name}
+                      title={social.name}
+                    >
+                      <RenderSocialIcon social={social} />
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <ContactForm />
             </div>
           </div>

@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
-  LayoutDashboard, User, FolderKanban, Zap, 
+  LayoutDashboard, User, Sparkles, Share2, FolderKanban, Zap, 
   Briefcase, GraduationCap, Image as ImageIcon, 
   FileText, MessageSquare, Settings, ExternalLink, 
   LogOut 
 } from 'lucide-react';
-import { signOut } from 'next-auth/react';
+import { logout } from '@/actions/auth';
 
 interface SidebarProps {
   user?: { name?: string | null; email?: string | null; image?: string | null };
@@ -16,7 +16,9 @@ interface SidebarProps {
 
 const navItems = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-  { href: '/dashboard/profile', label: 'Profile', icon: User },
+  { href: '/dashboard/profile', label: 'Hero Profile', icon: User },
+  { href: '/dashboard/about', label: 'About Me', icon: Sparkles },
+  { href: '/dashboard/contact-social', label: 'Contact & Social', icon: Share2 },
   { href: '/dashboard/projects', label: 'Projects', icon: FolderKanban },
   { href: '/dashboard/skills', label: 'Skills', icon: Zap },
   { href: '/dashboard/experience', label: 'Experience', icon: Briefcase },
@@ -76,8 +78,8 @@ export default function Sidebar(props: SidebarProps) {
           View Portfolio
         </Link>
         <button
-          onClick={() => signOut({ callbackUrl: '/login' })}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors text-left"
+          onClick={() => logout()}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors text-left cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           Sign Out
