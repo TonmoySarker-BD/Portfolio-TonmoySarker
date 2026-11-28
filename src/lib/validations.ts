@@ -62,12 +62,16 @@ export const experienceSchema = z.object({
 
 export const educationSchema = z.object({
   institution: z.string().min(1, "Institution is required"),
-  degree: z.string().optional(),
-  field: z.string().optional(),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
-  description: z.string().optional(),
-  logoUrl: z.string().url().optional().or(z.literal('')),
+  degree: z.string().min(1, "Degree is required"),
+  field: z.string().optional().nullable(),
+  startDate: z.string().optional().nullable(),
+  endDate: z.string().optional().nullable(),
+  description: z.string().optional().nullable(),
+  logoUrl: z.string().url().optional().or(z.literal('')).nullable(),
+  location: z.string().optional().nullable(),
+  programType: z.string().optional().nullable(),
+  coursework: z.array(z.string()).optional(),
+  sortOrder: z.number().int().min(1).optional(),
 });
 
 export const photoSchema = z.object({

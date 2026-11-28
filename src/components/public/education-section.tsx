@@ -15,8 +15,20 @@ export async function EducationSection() {
       field: "Computer Science & Technology",
       startDate: "2019",
       endDate: "2023",
+      location: "Bogura, Bangladesh",
+      programType: "4-Year Engineering Diploma",
       description:
         "Completed a 4-year rigorous curriculum in Computer Science & Technology. Developed strong foundations in algorithmic problem solving, relational databases, software design paradigms, and full-stack web development.",
+      coursework: [
+        "Data Structures & Algorithms",
+        "Database Management (DBMS)",
+        "Object-Oriented Programming (OOP)",
+        "Software Engineering & SDLC",
+        "Web Technologies & Architectures",
+        "Operating Systems & Linux",
+        "Computer Networks",
+        "System Analysis & Design",
+      ],
     },
   ];
 
@@ -24,19 +36,6 @@ export async function EducationSection() {
     eduRes.success && eduRes.data && eduRes.data.length > 0
       ? eduRes.data
       : (fallbackEducation as Education[]);
-
-  const courseworkByDegree: Record<string, string[]> = {
-    "Diploma in Engineering": [
-      "Data Structures & Algorithms",
-      "Database Management (DBMS)",
-      "Object-Oriented Programming (OOP)",
-      "Software Engineering & SDLC",
-      "Web Technologies & Architectures",
-      "Operating Systems & Linux",
-      "Computer Networks",
-      "System Analysis & Design",
-    ],
-  };
 
   return (
     <section id="education" className="py-24">
@@ -49,13 +48,9 @@ export async function EducationSection() {
 
         <div className="mx-auto mt-12 grid gap-8">
           {educationList.map((edu) => {
-            const coursework =
-              courseworkByDegree[edu.degree || "Diploma in Engineering"] || [
-                "Data Structures & Algorithms",
-                "Database Management Systems",
-                "Software Engineering",
-                "Computer Networks",
-              ];
+            const coursework = Array.isArray(edu.coursework)
+              ? edu.coursework.filter(Boolean)
+              : [];
 
             return (
               <div
@@ -73,6 +68,7 @@ export async function EducationSection() {
                           src={edu.logoUrl}
                           alt={edu.institution}
                           fill
+                          unoptimized
                           className="object-cover"
                         />
                       </div>
@@ -97,16 +93,24 @@ export async function EducationSection() {
                           <Building2 size={14} className="text-primary" />
                           <span>{edu.institution}</span>
                         </div>
-                        <span className="text-muted-foreground/40">•</span>
-                        <div className="inline-flex items-center gap-1 text-muted-foreground text-xs">
-                          <MapPin size={12} className="text-primary/70" />
-                          <span>Bogura, Bangladesh</span>
-                        </div>
-                        <span className="text-muted-foreground/40">•</span>
-                        <div className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium text-xs">
-                          <Award size={13} />
-                          <span>4-Year Engineering Diploma</span>
-                        </div>
+                        {edu.location && (
+                          <>
+                            <span className="text-muted-foreground/40">•</span>
+                            <div className="inline-flex items-center gap-1 text-muted-foreground text-xs">
+                              <MapPin size={12} className="text-primary/70" />
+                              <span>{edu.location}</span>
+                            </div>
+                          </>
+                        )}
+                        {edu.programType && (
+                          <>
+                            <span className="text-muted-foreground/40">•</span>
+                            <div className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium text-xs">
+                              <Award size={13} />
+                              <span>{edu.programType}</span>
+                            </div>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>

@@ -37,8 +37,15 @@ export type Experience = ExperienceRow & {
   techStack?: string[];
 };
 
-export type Education = InferSelectModel<typeof schema.education>;
+export type EducationRow = InferSelectModel<typeof schema.education>;
 export type NewEducation = InferInsertModel<typeof schema.education>;
+
+export type Education = EducationRow & {
+  location?: string | null;
+  programType?: string | null;
+  coursework?: string[];
+  sortOrder?: number;
+};
 
 export type Photo = InferSelectModel<typeof schema.photos>;
 export type NewPhoto = InferInsertModel<typeof schema.photos>;
