@@ -4,18 +4,15 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import {
   Plus,
-  Trash2,
   X,
   Loader2,
-  Pencil,
-  ArrowUp,
-  ArrowDown,
   ImageIcon,
   GraduationCap,
-  MapPin,
   Award,
   BookOpen,
   Save,
+  Calendar,
+  Building2,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -26,7 +23,22 @@ import {
   reorderEducation,
 } from "@/actions/education";
 import { MediaPickerDrawer } from "@/components/dashboard/media-picker-drawer";
+import {
+  EducationList,
+  EducationListSkeleton,
+} from "@/components/public/education-list";
+import { Drawer } from "@/components/ui/drawer";
 import type { Education } from "@/types";
+
+const PROGRAM_TYPE_PRESETS = [
+  "4-Year BSc in Engineering",
+  "4-Year Engineering Diploma",
+  "MSc in Computer Science",
+  "Higher Secondary Certificate",
+];
+
+const INPUT_CLASS =
+  "flex h-11 w-full rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all";
 
 export default function EducationPage() {
   const [educationList, setEducationList] = useState<Education[]>([]);
@@ -46,6 +58,7 @@ export default function EducationPage() {
   const [programType, setProgramType] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [isCurrent, setIsCurrent] = useState(false);
   const [description, setDescription] = useState("");
   const [coursework, setCoursework] = useState<string[]>([]);
   const [courseInput, setCourseInput] = useState("");
@@ -87,6 +100,7 @@ export default function EducationPage() {
     setProgramType("");
     setStartDate("");
     setEndDate("");
+    setIsCurrent(false);
     setDescription("");
     setCoursework([]);
     setCourseInput("");
@@ -104,6 +118,7 @@ export default function EducationPage() {
     setProgramType(edu.programType || "");
     setStartDate(edu.startDate || "");
     setEndDate(edu.endDate || "");
+    setIsCurrent(Boolean(edu.startDate && !edu.endDate));
     setDescription(edu.description || "");
     setCoursework(Array.isArray(edu.coursework) ? edu.coursework : []);
     setCourseInput("");
@@ -124,7 +139,9 @@ export default function EducationPage() {
       .filter(Boolean);
     setCoursework((prev) => {
       const existingLower = new Set(prev.map((c) => c.toLowerCase()));
-      const additions = parts.filter((p) => !existingLower.has(p.toLowerCase()));
+      const additions = parts.filter(
+        (p) => !existingLower.has(p.toLowerCase()),
+      );
       return [...prev, ...additions];
     });
     setCourseInput("");
@@ -144,13 +161,15 @@ export default function EducationPage() {
       degree: degree.trim(),
       field: field.trim() || null,
       startDate: startDate.trim() || null,
-      endDate: endDate.trim() || null,
+      endDate: isCurrent ? null : endDate.trim() || null,
       description: description.trim() || null,
       logoUrl: logoUrl.trim() || "",
       location: location.trim() || null,
       programType: programType.trim() || null,
       coursework,
-      sortOrder: Math.max(1, Number(sortOrder) || 1),
+      sortOrder: editingId
+        ? Math.max(1, Number(sortOrder) || 1)
+        : educationList.length + 1,
     };
 
     try {
@@ -160,7 +179,9 @@ export default function EducationPage() {
 
       if (res.success) {
         toast.success(
-          editingId ? "Education updated successfully" : "Education added successfully"
+          editingId
+            ? "Education updated successfully"
+            : "Education added successfully",
         );
         closeForm();
         await loadEducation();
@@ -168,14 +189,17 @@ export default function EducationPage() {
         toast.error(res.error || "Failed to save education");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save education");
+      toast.error(
+        err instanceof Error ? err.message : "Failed to save education",
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this education entry?")) return;
+    if (!confirm("Are you sure you want to delete this education entry?"))
+      return;
 
     const previous = educationList;
     setEducationList((current) => current.filter((s) => s.id !== id));
@@ -209,7 +233,7 @@ export default function EducationPage() {
       withNewOrder.map((item) => ({
         id: item.id,
         sortOrder: item.sortOrder ?? 1,
-      }))
+      })),
     );
 
     if (!res.success) {
@@ -220,411 +244,390 @@ export default function EducationPage() {
     }
   };
 
+  const drawerFooter = (
+    <div className="flex items-center justify-between gap-4">
+      <p className="text-xs text-muted-foreground">* Required fields</p>
+      <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={closeForm}
+          className="px-5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-border text-slate-600 dark:text-muted-foreground hover:bg-slate-50 dark:hover:bg-muted transition-colors font-medium"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          form="education-form"
+          disabled={isSubmitting}
+          className="px-5 py-2.5 text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-semibold disabled:opacity-50 inline-flex items-center gap-2 shadow-sm"
+        >
+          {isSubmitting ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Save className="w-4 h-4" />
+          )}
+          {isSubmitting
+            ? "Saving..."
+            : editingId
+              ? "Save Changes"
+              : "Add Education"}
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Education</h1>
+          <h1 className="text-3xl font-bold tracking-tight">
+            Education &amp; Qualifications
+          </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage degrees, institution logos, credentials, coursework, and display order.
+            Manage degrees, institution logos, credentials, coursework, and
+            display order.
           </p>
         </div>
         <button
-          onClick={() => (isFormOpen ? closeForm() : openAddForm())}
-          className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-10 py-2 px-4 shadow-sm"
+          onClick={openAddForm}
+          className="inline-flex items-center justify-center rounded-xl text-sm font-semibold transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-10 py-2 px-4 shadow-sm"
         >
-          {isFormOpen ? (
-            <>
-              <X className="w-4 h-4 mr-2" />
-              Close Form
-            </>
-          ) : (
-            <>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Education
-            </>
-          )}
+          <Plus className="w-4 h-4 mr-2" />
+          Add Education
         </button>
       </div>
 
-      {isFormOpen && (
-        <form
-          onSubmit={handleSubmit}
-          className="p-6 border rounded-xl bg-card space-y-5 max-w-3xl shadow-sm"
-        >
-          <div className="flex items-center justify-between border-b pb-3">
-            <h2 className="text-lg font-semibold">
-              {editingId ? "Edit Education" : "Add Education"}
-            </h2>
-            <button
-              type="button"
-              onClick={closeForm}
-              className="p-1 text-muted-foreground hover:text-foreground"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+      {loading ? (
+        <div className="rounded-3xl border border-slate-200/90 dark:border-white/12 bg-white/85 dark:bg-[#06070b] p-6 sm:p-10 shadow-lg">
+          <EducationListSkeleton count={2} />
+        </div>
+      ) : educationList.length === 0 ? (
+        <div className="p-12 text-center border border-dashed rounded-3xl text-muted-foreground bg-muted/20">
+          No education entries found. Click &quot;Add Education&quot; to create
+          one.
+        </div>
+      ) : (
+        <EducationList
+          educationList={educationList}
+          onEdit={openEditForm}
+          onDelete={handleDelete}
+          onMove={handleMove}
+        />
+      )}
 
-          {/* Index + Logo row */}
-          <div className="grid gap-4 sm:grid-cols-3 items-start">
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Display Index</label>
-              <input
-                type="number"
-                min={1}
-                value={sortOrder}
-                onChange={(e) => setSortOrder(Math.max(1, Number(e.target.value) || 1))}
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-              />
-              <p className="text-xs text-muted-foreground">
-                Lower index appears first on the portfolio.
-              </p>
+      {/* Right-side Add / Edit Education Drawer */}
+      <Drawer
+        isOpen={isFormOpen}
+        onClose={() => {
+          if (!isMediaPickerOpen) closeForm();
+        }}
+        title={editingId ? "Edit Education" : "Add Education"}
+        description={
+          editingId
+            ? "Update institution details, timeline, and coursework."
+            : "Add an academic degree or qualification to your portfolio."
+        }
+        width="md:w-[640px]"
+        footer={drawerFooter}
+      >
+        <form
+          id="education-form"
+          onSubmit={handleSubmit}
+          className="px-8 py-6 space-y-6"
+        >
+          {/* Section 1: Institution & Branding */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-border bg-slate-50/50 dark:bg-muted/20 p-5 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Building2 className="w-3.5 h-3.5 text-primary" />
+              <span>Institution &amp; Branding</span>
             </div>
 
-            <div className="sm:col-span-2 space-y-2">
-              <label className="text-sm font-medium">Institution Logo</label>
-              <div className="flex items-center gap-3 flex-wrap">
-                <div className="relative w-12 h-12 rounded-xl border bg-muted/40 overflow-hidden flex items-center justify-center shrink-0">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">
+                Institution Logo
+              </label>
+              <div className="flex items-center gap-3.5">
+                <div className="relative w-16 h-16 rounded-2xl border border-slate-200 dark:border-border bg-white dark:bg-background overflow-hidden flex items-center justify-center shrink-0">
                   {logoUrl ? (
                     <Image
                       src={logoUrl}
                       alt="Institution logo"
                       fill
                       unoptimized
-                      className="object-cover"
+                      className="object-contain p-1.5"
                     />
                   ) : (
-                    <GraduationCap className="w-5 h-5 text-muted-foreground" />
+                    <GraduationCap className="w-7 h-7 text-muted-foreground/40" />
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsMediaPickerOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border hover:bg-accent transition-colors"
-                >
-                  <ImageIcon className="w-3.5 h-3.5" />
-                  Choose from Media
-                </button>
-                {logoUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setLogoUrl("")}
-                    className="px-2.5 py-2 text-xs text-destructive hover:bg-destructive/10 rounded-md transition-colors"
-                  >
-                    Clear
-                  </button>
-                )}
+
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setIsMediaPickerOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background hover:bg-slate-50 dark:hover:bg-muted transition-colors"
+                    >
+                      <ImageIcon className="w-3.5 h-3.5 text-primary" />
+                      Browse Media
+                    </button>
+                    {logoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setLogoUrl("")}
+                        className="px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 rounded-xl transition-colors"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="url"
+                    value={logoUrl}
+                    onChange={(e) => setLogoUrl(e.target.value)}
+                    placeholder="Or paste image URL (https://...)"
+                    className="flex h-9 w-full rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background px-3 py-1 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                  />
+                </div>
               </div>
-              <input
-                type="url"
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                placeholder="https://files.tonmoysarker.com/photos/..."
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-xs"
-              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Institution *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={institution}
+                  onChange={(e) => setInstitution(e.target.value)}
+                  placeholder="e.g. Pundra University (PUB)"
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Location
+                </label>
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="e.g. Bogura, Bangladesh"
+                  className={INPUT_CLASS}
+                />
+              </div>
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Institution *</label>
-              <input
-                type="text"
-                required
-                value={institution}
-                onChange={(e) => setInstitution(e.target.value)}
-                placeholder="e.g. Pundra University (PUB)"
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-              />
+          {/* Section 2: Degree & Program */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-border bg-slate-50/50 dark:bg-muted/20 p-5 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Award className="w-3.5 h-3.5 text-primary" />
+              <span>Degree &amp; Program</span>
             </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Location</label>
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Bogura, Bangladesh"
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Degree *</label>
-              <input
-                type="text"
-                required
-                value={degree}
-                onChange={(e) => setDegree(e.target.value)}
-                placeholder="e.g. BSc in Engineering"
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Degree *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={degree}
+                  onChange={(e) => setDegree(e.target.value)}
+                  placeholder="e.g. BSc in Engineering"
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Field of Study
+                </label>
+                <input
+                  type="text"
+                  value={field}
+                  onChange={(e) => setField(e.target.value)}
+                  placeholder="e.g. Computer Science and Engineering"
+                  className={INPUT_CLASS}
+                />
+              </div>
             </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Field of Study</label>
-              <input
-                type="text"
-                value={field}
-                onChange={(e) => setField(e.target.value)}
-                placeholder="e.g. Computer Science and Engineering"
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Program / Credential Badge</label>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-foreground">
+                Program / Credential Badge
+              </label>
               <input
                 type="text"
+                list="program-type-presets"
                 value={programType}
                 onChange={(e) => setProgramType(e.target.value)}
                 placeholder="e.g. 4-Year BSc in Engineering"
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+                className={INPUT_CLASS}
               />
-            </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Start Date</label>
-              <input
-                type="text"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                placeholder="e.g. January, 2027"
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">End Date</label>
-              <input
-                type="text"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                placeholder="Leave blank for Present"
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-sm font-medium">Description (optional)</label>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Program overview, achievements, focus areas..."
-              className="flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-            />
-          </div>
-
-          {/* Key Coursework & Engineering Disciplines */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">
-              Key Coursework &amp; Engineering Disciplines
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={courseInput}
-                onChange={(e) => setCourseInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addCourseworkItems();
-                  }
-                }}
-                placeholder="Add course (comma-separated supported, press Enter)"
-                className="flex h-10 flex-1 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-              />
-              <button
-                type="button"
-                onClick={addCourseworkItems}
-                className="px-4 py-2 text-sm border rounded-md hover:bg-accent font-medium"
-              >
-                Add
-              </button>
-            </div>
-            {coursework.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {coursework.map((course) => (
-                  <span
-                    key={course}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-muted border"
-                  >
-                    {course}
-                    <button
-                      type="button"
-                      onClick={() => removeCourseworkItem(course)}
-                      className="text-muted-foreground hover:text-destructive"
-                      title="Remove"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
+              <datalist id="program-type-presets">
+                {PROGRAM_TYPE_PRESETS.map((preset) => (
+                  <option key={preset} value={preset} />
                 ))}
+              </datalist>
+            </div>
+          </div>
+
+          {/* Section 3: Duration */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-border bg-slate-50/50 dark:bg-muted/20 p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Calendar className="w-3.5 h-3.5 text-primary" />
+                <span>Study Timeline</span>
               </div>
-            )}
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-primary cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={isCurrent}
+                  onChange={(e) => setIsCurrent(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/30"
+                />
+                Currently Studying (Present)
+              </label>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Start Date
+                </label>
+                <input
+                  type="text"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  placeholder="e.g. January, 2027"
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  End Date
+                </label>
+                {isCurrent ? (
+                  <div className="h-11 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-3.5 flex items-center gap-2 text-sm font-medium">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    Present (Currently Enrolled)
+                  </div>
+                ) : (
+                  <input
+                    type="text"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    placeholder="e.g. 2023 (or check Present)"
+                    className={INPUT_CLASS}
+                  />
+                )}
+              </div>
+            </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t">
-            <button
-              type="button"
-              onClick={closeForm}
-              className="px-4 py-2 text-sm border rounded-md hover:bg-muted"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-4 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50 inline-flex items-center gap-2"
-            >
-              {isSubmitting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Save className="w-4 h-4" />
-              )}
-              {isSubmitting
-                ? "Saving..."
-                : editingId
-                  ? "Save Changes"
-                  : "Add Education"}
-            </button>
-          </div>
-        </form>
-      )}
+          {/* Section 4: Overview & Coursework */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-border bg-slate-50/50 dark:bg-muted/20 p-5 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <BookOpen className="w-3.5 h-3.5 text-primary" />
+              <span>Overview &amp; Coursework</span>
+            </div>
 
-      <div className="grid gap-4">
-        {loading ? (
-          <div className="p-12 text-center text-muted-foreground border rounded-lg">
-            <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2" />
-            Loading education entries...
-          </div>
-        ) : educationList.length === 0 ? (
-          <div className="p-8 text-center border rounded-lg text-muted-foreground">
-            No education entries found. Click &quot;Add Education&quot; to create one.
-          </div>
-        ) : (
-          educationList.map((edu, index) => {
-            const courses = Array.isArray(edu.coursework)
-              ? edu.coursework.filter(Boolean)
-              : [];
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-foreground">
+                Description (optional)
+              </label>
+              <textarea
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Program overview, achievements, focus areas..."
+                className="flex min-h-24 w-full rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+              />
+            </div>
 
-            return (
-              <div
-                key={edu.id}
-                className="p-5 border rounded-xl flex flex-col sm:flex-row justify-between items-start gap-4 bg-card text-card-foreground hover:shadow-sm transition-shadow"
-              >
-                <div className="flex items-start gap-4 flex-1 min-w-0">
-                  <div className="flex flex-col items-center gap-1 shrink-0">
-                    <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-bold">
-                      #{edu.sortOrder ?? index + 1}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">
+                Key Coursework &amp; Engineering Disciplines
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={courseInput}
+                  onChange={(e) => setCourseInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addCourseworkItems();
+                    }
+                  }}
+                  placeholder="Add subjects (comma-separated, press Enter)"
+                  className={INPUT_CLASS}
+                />
+                <button
+                  type="button"
+                  onClick={addCourseworkItems}
+                  className="px-4 h-11 text-sm rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background hover:bg-slate-50 dark:hover:bg-muted font-semibold shrink-0 transition-colors"
+                >
+                  Add
+                </button>
+              </div>
+
+              {coursework.length > 0 ? (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {coursework.map((course) => (
+                    <span
+                      key={course}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-white dark:bg-background border border-slate-200 dark:border-border shadow-2xs"
+                    >
+                      {course}
+                      <button
+                        type="button"
+                        onClick={() => removeCourseworkItem(course)}
+                        className="text-muted-foreground hover:text-destructive transition-colors"
+                        title="Remove"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     </span>
-                    <div className="relative w-12 h-12 rounded-xl border bg-muted/30 overflow-hidden flex items-center justify-center">
-                      {edu.logoUrl ? (
-                        <Image
-                          src={edu.logoUrl}
-                          alt={edu.institution}
-                          fill
-                          unoptimized
-                          className="object-cover"
-                        />
-                      ) : (
-                        <GraduationCap className="w-5 h-5 text-primary" />
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 min-w-0 flex-1">
-                    <h3 className="font-semibold text-lg leading-snug">
-                      {edu.degree}
-                      {edu.field ? (
-                        <span className="text-primary"> in {edu.field}</span>
-                      ) : null}
-                    </h3>
-
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                      <span className="font-semibold text-foreground text-sm">
-                        {edu.institution}
-                      </span>
-                      {edu.location && (
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-primary" />
-                          {edu.location}
-                        </span>
-                      )}
-                      {edu.programType && (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                          <Award className="w-3 h-3" />
-                          {edu.programType}
-                        </span>
-                      )}
-                      {(edu.startDate || edu.endDate) && (
-                        <span>
-                          • {edu.startDate || "N/A"} – {edu.endDate || "Present"}
-                        </span>
-                      )}
-                    </div>
-
-                    {edu.description && (
-                      <p className="mt-2 text-sm text-muted-foreground whitespace-pre-line">
-                        {edu.description}
-                      </p>
-                    )}
-
-                    {courses.length > 0 && (
-                      <div className="pt-2 flex flex-wrap items-center gap-1.5">
-                        <BookOpen className="w-3.5 h-3.5 text-primary mr-1" />
-                        {courses.map((course) => (
-                          <span
-                            key={course}
-                            className="px-2 py-0.5 rounded-md text-xs bg-muted border"
-                          >
-                            {course}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  ))}
                 </div>
-
-                <div className="flex items-center gap-1 shrink-0 self-end sm:self-start">
-                  <button
-                    onClick={() => handleMove(index, -1)}
-                    disabled={index === 0}
-                    className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors disabled:opacity-30"
-                    title="Move up"
-                  >
-                    <ArrowUp className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => handleMove(index, 1)}
-                    disabled={index === educationList.length - 1}
-                    className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors disabled:opacity-30"
-                    title="Move down"
-                  >
-                    <ArrowDown className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => openEditForm(edu, index)}
-                    className="p-2 text-primary hover:bg-primary/10 rounded-md transition-colors"
-                    title="Edit education"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(edu.id)}
-                    className="p-2 text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
-                    title="Delete education"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+              ) : (
+                <div className="p-3 rounded-xl border border-dashed border-slate-200 dark:border-border text-xs text-muted-foreground text-center">
+                  No coursework added yet. Type a discipline above and press
+                  Enter.
                 </div>
+              )}
+            </div>
+          </div>
+
+          {/* Edit-only Display Index */}
+          {editingId && (
+            <div className="rounded-2xl border border-slate-200/80 dark:border-border bg-slate-50/50 dark:bg-muted/20 p-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  Display Index
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Controls serialization order on the portfolio.
+                </p>
               </div>
-            );
-          })
-        )}
-      </div>
+              <input
+                type="number"
+                min={1}
+                value={sortOrder}
+                onChange={(e) =>
+                  setSortOrder(Math.max(1, Number(e.target.value) || 1))
+                }
+                className="flex h-10 w-24 rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background px-3 py-2 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              />
+            </div>
+          )}
+        </form>
+      </Drawer>
 
       <MediaPickerDrawer
         open={isMediaPickerOpen}
