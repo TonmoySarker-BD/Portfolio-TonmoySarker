@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Upload, CheckCircle, Trash2, Loader2, FileText } from "lucide-react";
+import { Upload, CheckCircle, Trash2, Loader2, FileText, ExternalLink, Download } from "lucide-react";
 import { toast } from "sonner";
 import {
   getResumeVersions,
@@ -33,31 +33,50 @@ export default function ResumePage() {
     };
   }, []);
 
+  const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024;
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.type !== "application/pdf") {
+    const isPdf =
+      file.type === "application/pdf" ||
+      file.type === "application/x-pdf" ||
+      file.name.toLowerCase().endsWith(".pdf");
+
+    if (!isPdf) {
       toast.error("Please upload a PDF file only");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      toast.error("File size must be 4MB or less");
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
     setIsUploading(true);
-    const formData = new FormData();
-    formData.append("file", file);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
 
-    const res = await uploadResume(formData);
-    if (res.success) {
-      toast.success("New resume version uploaded successfully");
-      const updated = await getResumeVersions();
-      if (updated.success && updated.data) {
-        setVersions(updated.data);
+      const res = await uploadResume(formData);
+      if (res.success) {
+        toast.success("New resume version uploaded successfully");
+        const updated = await getResumeVersions();
+        if (updated.success && updated.data) {
+          setVersions(updated.data);
+        }
+      } else {
+        toast.error(res.error || "Failed to upload resume");
       }
-    } else {
-      toast.error(res.error || "Failed to upload resume");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to upload resume");
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
-    setIsUploading(false);
-    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleSetActive = async (id: string) => {
@@ -70,12 +89,17 @@ export default function ResumePage() {
       }))
     );
 
-    const res = await setActiveVersion(id);
-    if (!res.success) {
+    try {
+      const res = await setActiveVersion(id);
+      if (!res.success) {
+        setVersions(previous);
+        toast.error(res.error || "Failed to set active version");
+      } else {
+        toast.success("Active resume version updated");
+      }
+    } catch (err) {
       setVersions(previous);
-      toast.error(res.error || "Failed to set active version");
-    } else {
-      toast.success("Active resume version updated");
+      toast.error(err instanceof Error ? err.message : "Failed to set active version");
     }
   };
 
@@ -86,14 +110,25 @@ export default function ResumePage() {
     const previous = versions;
     setVersions((current) => current.filter((v) => v.id !== id));
 
-    const res = await deleteResumeVersion(id);
-    if (!res.success) {
+    try {
+      const res = await deleteResumeVersion(id);
+      if (!res.success) {
+        setVersions(previous);
+        toast.error(res.error || "Failed to delete resume version");
+      } else {
+        toast.success("Resume version deleted successfully");
+        const updated = await getResumeVersions();
+        if (updated.success && updated.data) {
+          setVersions(updated.data);
+        }
+      }
+    } catch (err) {
       setVersions(previous);
-      toast.error(res.error || "Failed to delete resume version");
-    } else {
-      toast.success("Resume version deleted successfully");
+      toast.error(err instanceof Error ? err.message : "Failed to delete resume version");
     }
   };
+
+  const hasActiveVersion = versions.some((v) => v.isActive);
 
   return (
     <div className="p-6 space-y-6">
@@ -104,7 +139,7 @@ export default function ResumePage() {
             type="file"
             ref={fileInputRef}
             onChange={handleFileChange}
-            accept="application/pdf"
+            accept="application/pdf,.pdf"
             className="hidden"
           />
           <button
@@ -122,17 +157,40 @@ export default function ResumePage() {
         </div>
       </div>
 
-      <div className="bg-muted/30 p-4 rounded-lg text-sm border space-y-1">
-        <p className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-primary" />
-          Public download endpoint: <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">/resume</code>
-        </p>
-        <p className="text-muted-foreground text-xs pl-6">
-          Downloads will always be delivered as <strong>TonmoySarkerResume.pdf</strong>.
-        </p>
+      <div className="bg-muted/30 p-4 rounded-lg text-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="flex items-center gap-2">
+            <FileText className="w-4 h-4 text-primary" />
+            Public download endpoint: <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">/resume</code>
+          </p>
+          <p className="text-muted-foreground text-xs pl-6">
+            Stored in R2 <code className="bg-muted px-1 py-0.5 rounded font-mono">files/</code> folder (max 4MB PDF). Downloads are delivered as <strong>TonmoySarkerResume.pdf</strong>.
+          </p>
+        </div>
+        {hasActiveVersion && (
+          <div className="flex items-center gap-2 pl-6 sm:pl-0 shrink-0">
+            <a
+              href="/resume?view=1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border bg-background hover:bg-accent text-xs font-medium transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Preview Active
+            </a>
+            <a
+              href="/resume"
+              download="TonmoySarkerResume.pdf"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground text-xs font-medium transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download Active
+            </a>
+          </div>
+        )}
       </div>
 
-      <div className="border rounded-md bg-card">
+      <div className="border rounded-md bg-card overflow-x-auto">
         <table className="w-full text-sm text-left">
           <thead className="text-xs text-muted-foreground uppercase bg-muted/50 border-b">
             <tr>

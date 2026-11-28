@@ -155,13 +155,14 @@ export function HeroClient({
 
             {/* CTAs */}
             <div className="flex flex-wrap items-center gap-4 pt-1">
-              <Link
+              <a
                 href="/resume"
+                download="TonmoySarkerResume.pdf"
                 className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/30 hover:shadow-xl hover:-translate-y-0.5"
               >
                 <Download size={15} />
                 Download Resume
-              </Link>
+              </a>
               <Link
                 href="/#contact"
                 className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold rounded-2xl border border-slate-200/90 dark:border-white/15 bg-white/90 dark:bg-[#0b0e18] hover:border-violet-500/50 dark:hover:border-violet-400/50 text-foreground hover:text-primary transition-all shadow-xs hover:-translate-y-0.5"

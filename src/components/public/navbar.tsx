@@ -127,13 +127,15 @@ export function Navbar() {
             </div>
 
             {/* CTA Button */}
-            <Link
-              href="/resume"
+            <a
+              href="/resume?view=1"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-200 text-[13px] font-bold tracking-wide"
             >
               Resume
               <ArrowUpRight size={14} className="opacity-70" />
-            </Link>
+            </a>
           </div>
         </div>
       </nav>

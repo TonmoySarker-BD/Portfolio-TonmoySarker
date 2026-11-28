@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
-import { listFromR2, deleteFromR2 } from '@/lib/r2';
+import { listFromR2, deleteFromR2, getPublicUrl } from '@/lib/r2';
 import { db } from '@/db';
-import { photos, siteSettings } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { photos, siteSettings, resumeVersions } from '@/db/schema';
+import { eq, desc } from 'drizzle-orm';
 
 // GET /api/media?folder=photos|files
 export async function GET(req: NextRequest) {
@@ -45,8 +45,7 @@ export async function DELETE(req: NextRequest) {
     await deleteFromR2(key);
 
     // 2. Build the public URL for this key
-    const publicUrl = process.env.R2_PUBLIC_URL!;
-    const url = `${publicUrl}/${key}`;
+    const url = getPublicUrl(key);
 
     // 3. Best-effort DB cleanup — remove any rows that reference this URL
     //    Photos table: delete the row if its imageUrl matches
@@ -57,6 +56,30 @@ export async function DELETE(req: NextRequest) {
       .update(siteSettings)
       .set({ value: null })
       .where(eq(siteSettings.value, url));
+
+    //    Resume versions: delete matching rows and promote latest remaining if active was removed
+    const matchingResumes = await db
+      .select({ id: resumeVersions.id, isActive: resumeVersions.isActive })
+      .from(resumeVersions)
+      .where(eq(resumeVersions.fileUrl, url));
+
+    if (matchingResumes.length > 0) {
+      await db.delete(resumeVersions).where(eq(resumeVersions.fileUrl, url));
+      if (matchingResumes.some((r) => r.isActive)) {
+        const latestRemaining = await db
+          .select({ id: resumeVersions.id })
+          .from(resumeVersions)
+          .orderBy(desc(resumeVersions.version))
+          .limit(1);
+
+        if (latestRemaining.length > 0) {
+          await db
+            .update(resumeVersions)
+            .set({ isActive: true })
+            .where(eq(resumeVersions.id, latestRemaining[0].id));
+        }
+      }
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

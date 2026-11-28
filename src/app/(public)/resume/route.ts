@@ -1,43 +1,66 @@
-import { NextResponse } from "next/server";
-import { getActiveResume } from "@/actions/resume";
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { resumeVersions } from "@/db/schema";
+import { eq, desc } from "drizzle-orm";
+import { extractR2Key, getFromR2 } from "@/lib/r2";
 
-export async function GET() {
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
   try {
-    const result = await getActiveResume();
+    const activeRows = await db
+      .select()
+      .from(resumeVersions)
+      .where(eq(resumeVersions.isActive, true))
+      .orderBy(desc(resumeVersions.version))
+      .limit(1);
 
-    if (!result.success || !result.data || !result.data.fileUrl) {
-      return new NextResponse("Resume not found", { status: 404 });
+    const resume = activeRows[0];
+    if (!resume || !resume.fileUrl) {
+      return new NextResponse("Resume not found", {
+        status: 404,
+        headers: { "Cache-Control": "no-store" },
+      });
     }
-    
-    const resume = result.data;
 
-    // Redirect to the R2 URL, but we want it to be downloaded.
-    // However, since it&apos;s an external URL on Cloudflare R2, standard HTTP redirect
-    // will just send the user to the R2 URL. To enforce 'Content-Disposition',
-    // we would either need to proxy the file or make sure the R2 bucket sends that header.
-    // For simplicity, we just redirect. If we absolutely need Content-Disposition,
-    // we should fetch the file from R2 and pipe it back, but let's assume redirect is fine 
-    // or we fetch and return.
-    
-    // Let&apos;s proxy it to set Content-Disposition
-    const response = await fetch(resume.fileUrl);
-    
-    if (!response.ok) {
-      return new NextResponse("Failed to fetch resume from storage", { status: 500 });
+    const isInline = request.nextUrl.searchParams.get("view") === "1";
+    const disposition = isInline
+      ? 'inline; filename="TonmoySarkerResume.pdf"'
+      : 'attachment; filename="TonmoySarkerResume.pdf"';
+
+    let pdfBytes: Uint8Array;
+
+    try {
+      const r2Key = extractR2Key(resume.fileUrl);
+      const r2Object = await getFromR2(r2Key);
+      pdfBytes = r2Object.body;
+    } catch (r2Error) {
+      console.warn("Direct R2 fetch failed, falling back to URL fetch:", r2Error);
+      const response = await fetch(resume.fileUrl, { cache: "no-store" });
+      if (!response.ok) {
+        return new NextResponse("Failed to fetch resume from storage", {
+          status: 500,
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
+      pdfBytes = new Uint8Array(await response.arrayBuffer());
     }
-    
-    const blob = await response.blob();
-    
-    return new NextResponse(blob, {
+
+    return new NextResponse(Buffer.from(pdfBytes), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": 'attachment; filename="TonmoySarkerResume.pdf"',
+        "Content-Disposition": disposition,
+        "Content-Length": String(pdfBytes.byteLength),
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+        "X-Content-Type-Options": "nosniff",
       },
     });
-    
   } catch (error) {
     console.error("Resume route error:", error);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return new NextResponse("Internal Server Error", {
+      status: 500,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 }
