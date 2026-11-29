@@ -220,71 +220,28 @@ export function RenderSocialIcon({
 ───────────────────────────────────────────────────────────── */
 
 export const DEFAULT_HERO_CONFIG: HeroConfig = {
-  firstName: "Tonmoy",
-  lastName: "Sarker",
-  title: "Full-Stack Software Programmer",
-  description:
-    "I build pixel-perfect, engaging, and accessible digital experiences. Experienced in modern web technologies with a focus on scalable architecture and clean design.",
+  firstName: "",
+  lastName: "",
+  title: "",
+  description: "",
   heroImage: "",
 };
 
 export const DEFAULT_ABOUT_CONFIG: AboutConfig = {
   aboutImage: "",
-  firstName: "Tonmoy",
-  lastName: "Sarker",
-  title: "Software Programmer at Cansoft Technology",
-  description:
-    "I am a passionate Software Programmer based in Bangladesh. I specialize in building robust, scalable web applications using modern technologies like Next.js, Node.js, and PostgreSQL. With a keen eye for detail and a drive for continuous learning, I strive to create software that not only works flawlessly but also provides an intuitive user experience.",
-  location: "Bogura, Rajshahi, Bangladesh",
-  highlights: [
-    { id: "hl-1", icon: "Code2", key: "Stack", value: "Full-Stack" },
-    { id: "hl-2", icon: "Briefcase", key: "Experience", value: "Cansoft Tech" },
-    { id: "hl-3", icon: "GraduationCap", key: "Education", value: "BPI CST" },
-  ],
+  firstName: "",
+  lastName: "",
+  title: "",
+  description: "",
+  location: "",
+  highlights: [],
 };
 
 export const DEFAULT_CONTACT_SOCIAL_CONFIG: ContactSocialConfig = {
-  email: "tonmoysarkerbd@gmail.com",
+  email: "",
   phone: "",
-  location: "Bogura, Rajshahi, Bangladesh",
-  socials: [
-    {
-      id: "soc-github",
-      name: "GitHub",
-      url: "https://github.com/TonmoySarker-BD",
-      iconType: "lucide",
-      iconName: "Github",
-      customLogoUrl: "",
-      iconSize: 18,
-    },
-    {
-      id: "soc-linkedin",
-      name: "LinkedIn",
-      url: "https://linkedin.com/in/tonmoysarkerbd",
-      iconType: "lucide",
-      iconName: "Linkedin",
-      customLogoUrl: "",
-      iconSize: 18,
-    },
-    {
-      id: "soc-twitter",
-      name: "Twitter",
-      url: "https://twitter.com/tonmoysarkerbd",
-      iconType: "lucide",
-      iconName: "Twitter",
-      customLogoUrl: "",
-      iconSize: 18,
-    },
-    {
-      id: "soc-facebook",
-      name: "Facebook",
-      url: "https://facebook.com/tonmoysarkerbd",
-      iconType: "lucide",
-      iconName: "Facebook",
-      customLogoUrl: "",
-      iconSize: 18,
-    },
-  ],
+  location: "",
+  socials: [],
 };
 
 /* ─────────────────────────────────────────────────────────────
@@ -370,7 +327,7 @@ export function calculateExperienceStats(experiences: Partial<Experience>[]): {
   formattedYears: string;
 } {
   if (!experiences || experiences.length === 0) {
-    return { totalMonths: 0, formattedYears: "0+" };
+    return { totalMonths: 0, formattedYears: "0" };
   }
 
   let totalMonths = 0;
@@ -395,7 +352,7 @@ export function calculateExperienceStats(experiences: Partial<Experience>[]): {
   }
 
   if (totalMonths <= 0) {
-    return { totalMonths: 0, formattedYears: "1+" };
+    return { totalMonths: 0, formattedYears: "0" };
   }
 
   const years = Math.floor(totalMonths / 12);

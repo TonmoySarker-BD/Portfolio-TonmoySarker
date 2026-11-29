@@ -18,43 +18,6 @@ interface ExperienceExtendedMeta {
   techStack?: string[]
 }
 
-const DEFAULT_COMPANY_FALLBACKS: Record<string, ExperienceExtendedMeta> = {
-  'Cansoft Technology': {
-    employmentType: 'Full-Time',
-    companyUrl: '',
-    location: 'Bogura, Bangladesh',
-    workType: 'Onsite',
-    techStack: [
-      'Next.js',
-      'React',
-      'TypeScript',
-      'Node.js',
-      'PostgreSQL',
-      'NeonDB',
-      'Tailwind CSS',
-      'REST API',
-      'Docker',
-      'Git',
-    ],
-  },
-  Freelance: {
-    employmentType: 'Contract',
-    companyUrl: '',
-    location: 'Global Clients',
-    workType: 'Remote',
-    techStack: [
-      'React',
-      'Node.js',
-      'Express.js',
-      'MongoDB',
-      'Mongoose',
-      'JavaScript',
-      'HTML/CSS',
-      'Git',
-    ],
-  },
-}
-
 async function getExperienceMetaMap(): Promise<Record<string, ExperienceExtendedMeta>> {
   try {
     const rows = await db
@@ -97,22 +60,15 @@ export async function getExperiences(): Promise<{
     const total = rows.length
     const enriched: Experience[] = rows.map((row, idx) => {
       const savedMeta = metaMap[row.id]
-      const fallbackMeta = DEFAULT_COMPANY_FALLBACKS[row.company] || {
-        employmentType: 'Full-Time',
-        companyUrl: '',
-        location: 'Remote',
-        workType: 'Remote',
-        techStack: [],
-      }
 
       return {
         ...row,
         sortOrder: row.sortOrder && row.sortOrder > 0 ? row.sortOrder : total - idx,
-        employmentType: savedMeta?.employmentType ?? fallbackMeta.employmentType ?? 'Full-Time',
-        companyUrl: savedMeta?.companyUrl ?? fallbackMeta.companyUrl ?? '',
-        location: savedMeta?.location ?? fallbackMeta.location ?? '',
-        workType: savedMeta?.workType ?? fallbackMeta.workType ?? 'Onsite',
-        techStack: savedMeta?.techStack ?? fallbackMeta.techStack ?? [],
+        employmentType: savedMeta?.employmentType ?? '',
+        companyUrl: savedMeta?.companyUrl ?? '',
+        location: savedMeta?.location ?? '',
+        workType: savedMeta?.workType ?? '',
+        techStack: Array.isArray(savedMeta?.techStack) ? savedMeta.techStack : [],
       }
     })
 

@@ -22,10 +22,23 @@ export async function About() {
       ? contactRes.data
       : DEFAULT_CONTACT_SOCIAL_CONFIG;
 
-  const fullName = [about.firstName, about.lastName].filter(Boolean).join(" ") || "Tonmoy Sarker";
-  const initials =
-    ((about.firstName?.[0] || "T") + (about.lastName?.[0] || "S")).toUpperCase();
+  const fullName = [about.firstName, about.lastName].filter(Boolean).join(" ");
+  const initials = (
+    (about.firstName?.[0] || "") + (about.lastName?.[0] || "")
+  ).toUpperCase();
   const displayLocation = about.location || contact.location;
+
+  const hasContent = Boolean(
+    fullName ||
+      about.title ||
+      about.description ||
+      about.aboutImage ||
+      about.highlights.length > 0
+  );
+
+  if (!hasContent) {
+    return null;
+  }
 
   return (
     <section id="about" className="py-24">
@@ -52,11 +65,17 @@ export async function About() {
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center bg-linear-to-br from-primary/10 via-background to-secondary p-8 text-center">
-                  <div className="w-24 h-24 rounded-full bg-primary/20 text-primary flex items-center justify-center text-3xl font-bold font-mono shadow-inner mb-4">
-                    {initials}
-                  </div>
-                  <h4 className="font-semibold text-lg text-foreground">{fullName}</h4>
-                  <p className="text-xs text-muted-foreground mt-1">{about.title}</p>
+                  {initials && (
+                    <div className="w-24 h-24 rounded-full bg-primary/20 text-primary flex items-center justify-center text-3xl font-bold font-mono shadow-inner mb-4">
+                      {initials}
+                    </div>
+                  )}
+                  {fullName && (
+                    <h4 className="font-semibold text-lg text-foreground">{fullName}</h4>
+                  )}
+                  {about.title && (
+                    <p className="text-xs text-muted-foreground mt-1">{about.title}</p>
+                  )}
                 </div>
               )}
             </div>
@@ -64,16 +83,24 @@ export async function About() {
 
           {/* Description Content */}
           <div className="md:col-span-7 space-y-6">
-            <div className="space-y-2">
-              <h3 className="text-2xl font-bold tracking-tight text-foreground">
-                Hello, I&apos;m {fullName}
-              </h3>
-              <p className="text-primary font-medium text-base">{about.title}</p>
-            </div>
+            {(fullName || about.title) && (
+              <div className="space-y-2">
+                {fullName && (
+                  <h3 className="text-2xl font-bold tracking-tight text-foreground">
+                    Hello, I&apos;m {fullName}
+                  </h3>
+                )}
+                {about.title && (
+                  <p className="text-primary font-medium text-base">{about.title}</p>
+                )}
+              </div>
+            )}
 
-            <div className="prose prose-neutral max-w-none text-muted-foreground text-sm sm:text-base leading-relaxed space-y-3 whitespace-pre-line">
-              <p>{about.description}</p>
-            </div>
+            {about.description && (
+              <div className="prose prose-neutral max-w-none text-muted-foreground text-sm sm:text-base leading-relaxed space-y-3 whitespace-pre-line">
+                <p>{about.description}</p>
+              </div>
+            )}
 
             {/* Dynamic Highlight Cards */}
             {about.highlights.length > 0 && (

@@ -6,33 +6,6 @@ import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
 import { TechIcon } from "@/components/public/tech-icons";
 import type { SkillGroup } from "@/types";
 
-const fallbackSkillGroups: SkillGroup[] = [
-  {
-    category: { id: "3", name: "Database", description: "Database management", image: "", sortOrder: 3 },
-    skills: [
-      { id: "s7", categoryId: "3", name: "PostgreSQL", description: "Relational DB", logoUrl: "", proficiency: 82, sortOrder: 1 },
-      { id: "s8", categoryId: "3", name: "MongoDB", description: "NoSQL DB", logoUrl: "", proficiency: 85, sortOrder: 2 },
-    ],
-  },
-  {
-    category: { id: "2", name: "Backend", description: "Server-side runtimes", image: "", sortOrder: 2 },
-    skills: [
-      { id: "s5", categoryId: "2", name: "Node.js", description: "JS Runtime", logoUrl: "", proficiency: 88, sortOrder: 1 },
-      { id: "s6", categoryId: "2", name: "Express.js", description: "Web Framework", logoUrl: "", proficiency: 85, sortOrder: 2 },
-      { id: "s9", categoryId: "2", name: "Docker", description: "Containers", logoUrl: "", proficiency: 80, sortOrder: 3 },
-    ],
-  },
-  {
-    category: { id: "1", name: "Frontend", description: "UI architecture", image: "", sortOrder: 1 },
-    skills: [
-      { id: "s1", categoryId: "1", name: "React", description: "UI Library", logoUrl: "", proficiency: 90, sortOrder: 1 },
-      { id: "s2", categoryId: "1", name: "Next.js", description: "React Framework", logoUrl: "", proficiency: 85, sortOrder: 2 },
-      { id: "s3", categoryId: "1", name: "TypeScript", description: "Static Typing", logoUrl: "", proficiency: 85, sortOrder: 3 },
-      { id: "s4", categoryId: "1", name: "Tailwind CSS", description: "Utility CSS", logoUrl: "", proficiency: 90, sortOrder: 4 },
-    ],
-  },
-];
-
 interface HeroClientProps {
   firstName?: string;
   lastName?: string;
@@ -60,20 +33,20 @@ export function HeroClient({
   avatarUrl,
   skillGroups = [],
   stats = {
-    experienceYears: "2+",
-    projectsCount: "15+",
-    techCount: "10+",
+    experienceYears: "0",
+    projectsCount: "0",
+    techCount: "0",
   },
   isDashboardPreview = false,
 }: HeroClientProps) {
-  const fallbackParts = (name || "Tonmoy Sarker").split(" ");
-  const displayFirstName = firstName ?? fallbackParts[0] ?? "Tonmoy";
+  const fallbackParts = (name || "").trim().split(/\s+/).filter(Boolean);
+  const displayFirstName = firstName ?? fallbackParts[0] ?? "";
   const displayLastName = lastName ?? fallbackParts.slice(1).join(" ");
-  const fullName = [displayFirstName, displayLastName].filter(Boolean).join(" ") || "Tonmoy Sarker";
+  const fullName = [displayFirstName, displayLastName].filter(Boolean).join(" ");
 
   // Filter non-empty categories and sort ascending by skill count:
   // Fewer skills -> smaller inner circle; More skills -> larger outer circle
-  const activeGroups = (skillGroups.length > 0 ? skillGroups : fallbackSkillGroups)
+  const activeGroups = skillGroups
     .filter((group) => group.skills.length > 0)
     .slice()
     .sort((a, b) => {
@@ -99,7 +72,7 @@ export function HeroClient({
   const maxRadius =
     categoryRings.length > 0
       ? categoryRings[categoryRings.length - 1].radius
-      : 240;
+      : 144;
   const ORBIT_SIZE = (maxRadius + 18) * 2;
 
   return (
@@ -118,32 +91,44 @@ export function HeroClient({
           <div className="w-full lg:w-[60%] flex flex-col gap-7">
 
             {/* Name + title */}
-            <div className="space-y-3">
-              <p className="text-sm font-mono text-muted-foreground tracking-[0.2em] uppercase">
-                Hi, I&apos;m
-              </p>
-              <h1 className="font-black tracking-tighter leading-[0.9] text-foreground">
-                <span className="block text-5xl sm:text-7xl md:text-8xl">
-                  {displayFirstName}
-                </span>
-                {displayLastName && (
-                  <span className="block text-5xl sm:text-7xl md:text-8xl text-primary">
-                    {displayLastName}
-                  </span>
+            {(displayFirstName || displayLastName || title) && (
+              <div className="space-y-3">
+                {(displayFirstName || displayLastName) && (
+                  <>
+                    <p className="text-sm font-mono text-muted-foreground tracking-[0.2em] uppercase">
+                      Hi, I&apos;m
+                    </p>
+                    <h1 className="font-black tracking-tighter leading-[0.9] text-foreground">
+                      {displayFirstName && (
+                        <span className="block text-5xl sm:text-7xl md:text-8xl">
+                          {displayFirstName}
+                        </span>
+                      )}
+                      {displayLastName && (
+                        <span className="block text-5xl sm:text-7xl md:text-8xl text-primary">
+                          {displayLastName}
+                        </span>
+                      )}
+                    </h1>
+                  </>
                 )}
-              </h1>
-              <div className="flex items-center gap-3 pt-1">
-                <div className="h-0.5 w-8 bg-primary rounded-full" />
-                <p className="text-lg sm:text-xl text-muted-foreground font-medium">
-                  {title}
-                </p>
+                {title && (
+                  <div className="flex items-center gap-3 pt-1">
+                    <div className="h-0.5 w-8 bg-primary rounded-full" />
+                    <p className="text-lg sm:text-xl text-muted-foreground font-medium">
+                      {title}
+                    </p>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             {/* Bio */}
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-              {bio}
-            </p>
+            {bio && (
+              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
+                {bio}
+              </p>
+            )}
 
             {/* Location */}
             {location && (

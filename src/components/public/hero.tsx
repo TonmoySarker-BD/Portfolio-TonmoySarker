@@ -19,9 +19,9 @@ export async function Hero() {
       skillGroups={data?.skillGroups || []}
       stats={
         data?.stats || {
-          experienceYears: "2+",
-          projectsCount: "15+",
-          techCount: "10+",
+          experienceYears: "0",
+          projectsCount: "0",
+          techCount: "0",
         }
       }
     />

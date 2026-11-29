@@ -38,10 +38,13 @@ async function upsertRawSetting(key: string, value: string) {
 }
 
 function splitFullName(fullName?: string | null): { firstName: string; lastName: string } {
-  const trimmed = (fullName || 'Tonmoy Sarker').trim()
+  const trimmed = (fullName || '').trim()
+  if (!trimmed) {
+    return { firstName: '', lastName: '' }
+  }
   const parts = trimmed.split(/\s+/)
   return {
-    firstName: parts[0] || 'Tonmoy',
+    firstName: parts[0] || '',
     lastName: parts.slice(1).join(' ') || '',
   }
 }
@@ -159,8 +162,8 @@ export async function getHeroSectionData(): Promise<{
 
     const stats: HeroDynamicStats = {
       experienceYears: expCalc.formattedYears,
-      projectsCount: `${rawProjectsCount}+`,
-      techCount: `${rawTechCount}+`,
+      projectsCount: rawProjectsCount > 0 ? `${rawProjectsCount}+` : '0',
+      techCount: rawTechCount > 0 ? `${rawTechCount}+` : '0',
       rawExperienceMonths: expCalc.totalMonths,
       rawProjectsCount,
       rawTechCount,
@@ -194,7 +197,7 @@ export async function updateHeroConfig(input: HeroConfig) {
     if (!session) throw new Error('Unauthorized')
 
     const cleanConfig: HeroConfig = {
-      firstName: (input.firstName || '').trim() || 'Tonmoy',
+      firstName: (input.firstName || '').trim(),
       lastName: (input.lastName || '').trim(),
       title: (input.title || '').trim(),
       description: (input.description || '').trim(),
@@ -276,10 +279,9 @@ export async function getAboutConfig(): Promise<{
           title: parsed.title ?? config.title,
           description: parsed.description ?? config.description,
           location: parsed.location ?? config.location,
-          highlights:
-            Array.isArray(parsed.highlights) && parsed.highlights.length > 0
-              ? parsed.highlights
-              : config.highlights,
+          highlights: Array.isArray(parsed.highlights)
+            ? parsed.highlights
+            : config.highlights,
         }
       } catch {
         // use fallback
@@ -302,7 +304,7 @@ export async function updateAboutConfig(input: AboutConfig) {
 
     const cleanConfig: AboutConfig = {
       aboutImage: (input.aboutImage || '').trim(),
-      firstName: (input.firstName || '').trim() || 'Tonmoy',
+      firstName: (input.firstName || '').trim(),
       lastName: (input.lastName || '').trim(),
       title: (input.title || '').trim(),
       description: (input.description || '').trim(),
