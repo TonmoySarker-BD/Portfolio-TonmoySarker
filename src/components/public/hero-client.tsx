@@ -84,8 +84,8 @@ export function HeroClient({
     });
 
   const ringCount = activeGroups.length;
-  const baseRadius = ringCount >= 4 ? 132 : 145;
-  const ringStep = ringCount <= 3 ? 48 : Math.max(34, Math.floor(155 / ringCount));
+  const baseRadius = ringCount >= 4 ? 152 : 162;
+  const ringStep = ringCount <= 3 ? 42 : 34;
 
   // Build dynamic rings (1 ring per category)
   const categoryRings = activeGroups.map((group, ringIdx) => ({
@@ -100,7 +100,7 @@ export function HeroClient({
     categoryRings.length > 0
       ? categoryRings[categoryRings.length - 1].radius
       : 240;
-  const ORBIT_SIZE = (maxRadius + 26) * 2;
+  const ORBIT_SIZE = (maxRadius + 18) * 2;
 
   return (
     <section
@@ -191,7 +191,7 @@ export function HeroClient({
           {/* ──────── RIGHT ORBIT (40%) ──────── */}
           <div
             className={`w-full lg:w-[40%] flex items-center justify-center mt-10 lg:mt-0 ${
-              isDashboardPreview ? "scale-90 xl:scale-95" : "xl:scale-105 2xl:scale-115"
+              isDashboardPreview ? "scale-85 xl:scale-90" : "xl:scale-100 2xl:scale-105"
             } transition-transform duration-500 origin-center`}
           >
             {/* Outer container — exact size to hold all category rings */}
@@ -247,7 +247,7 @@ export function HeroClient({
                 {/* Avatar */}
                 <div
                   className={`relative ${
-                    ringCount >= 4 ? "w-52 h-52" : "w-60 h-60"
+                    ringCount >= 4 ? "w-64 h-64" : "w-68 h-68"
                   } rounded-full border border-slate-200 dark:border-white/15 shadow-2xl shadow-primary/15 overflow-hidden bg-white dark:bg-[#0b0e18]`}
                 >
                   {avatarUrl ? (
@@ -324,7 +324,7 @@ function OrbitPlanet({
         }}
       >
         <div
-          className="w-10 h-10 rounded-2xl bg-white/95 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 shadow-md flex items-center justify-center hover:scale-110 transition-all cursor-default overflow-hidden relative"
+          className="w-8 h-8 rounded-xl bg-white/95 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 hover:border-violet-500/50 dark:hover:border-violet-400/50 shadow-md flex items-center justify-center hover:scale-110 transition-all cursor-default overflow-hidden relative"
           title={`${name} (${categoryName})`}
         >
           {logoUrl ? (
@@ -336,7 +336,7 @@ function OrbitPlanet({
               className="object-contain p-1.5"
             />
           ) : (
-            <TechIcon name={name} className="w-5 h-5" />
+            <TechIcon name={name} className="w-4 h-4" />
           )}
         </div>
       </div>

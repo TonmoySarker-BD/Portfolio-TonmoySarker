@@ -101,7 +101,7 @@
   --card-foreground:      #f8fafc;
   --popover:              #0b0e18;
   --popover-foreground:   #f8fafc;
-  --primary:              oklch(0.66 0.19 265);
+  --primary:              oklch(0.66 0.16 250);
   --primary-foreground:   #f8fafc;
   --secondary:            #0f1322;
   --secondary-foreground: #f8fafc;
@@ -113,17 +113,17 @@
   --destructive-foreground: #f8fafc;
   --border:               rgba(255, 255, 255, 0.15);
   --input:                rgba(255, 255, 255, 0.15);
-  --ring:                 oklch(0.66 0.19 265);
+  --ring:                 oklch(0.66 0.16 250);
 
   /* --- Dashboard Sidebar (Dark) --- */
   --sidebar-background:   #0a0d18;
   --sidebar-foreground:   #cbd5e1;
-  --sidebar-primary:      oklch(0.66 0.19 265);
+  --sidebar-primary:      oklch(0.66 0.16 250);
   --sidebar-primary-foreground: #f8fafc;
   --sidebar-accent:       #13182b;
   --sidebar-accent-foreground: #f8fafc;
   --sidebar-border:       rgba(255, 255, 255, 0.15);
-  --sidebar-ring:         oklch(0.66 0.19 265);
+  --sidebar-ring:         oklch(0.66 0.16 250);
 }
 
 /* Register with Tailwind v4 @theme */
@@ -301,4 +301,10 @@
 @keyframes counter-orbit-ccw {
   from { transform: translate(-50%, -50%) rotate(0deg); }
   to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-orbit-spin] {
+    animation: none !important;
+  }
 }
