@@ -140,14 +140,9 @@ export function Navbar() {
         </div>
       </nav>
 
-      {/* ════════════ MOBILE TOP-RIGHT THEME TOGGLE ════════════ */}
-      <div className="lg:hidden fixed top-4 right-4 z-50">
-        <ThemeToggle direction="down" />
-      </div>
-
       {/* ════════════ BOTTOM ICON NAV (MOBILE ONLY) ════════════ */}
-      <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-xs">
-        <nav className="rounded-full p-1.5 flex items-center justify-between gap-1 bg-white/95 border border-slate-200/90 shadow-[0_-8px_32px_rgba(15,23,42,0.06),0_-2px_8px_rgba(15,23,42,0.03)] dark:bg-[#0b0e18]/95 dark:border-white/15 dark:shadow-[0_-8px_32px_rgba(0,0,0,0.5)] transition-colors duration-200">
+      <div className="lg:hidden fixed inset-x-0 bottom-4 z-60 flex justify-center px-4 pointer-events-none">
+        <nav className="w-full max-w-sm pointer-events-auto rounded-full p-1.5 flex items-center justify-between gap-1 bg-white/95 border border-slate-200/90 shadow-[0_-8px_32px_rgba(15,23,42,0.06),0_-2px_8px_rgba(15,23,42,0.03)] dark:bg-[#0b0e18]/95 dark:border-white/15 dark:shadow-[0_-8px_32px_rgba(0,0,0,0.5)] transition-colors duration-200">
           {navLinks.map((link) => {
             const active = isActive(link.href);
             const Icon = link.icon;
@@ -157,16 +152,25 @@ export function Navbar() {
                 key={link.name}
                 href={link.href}
                 aria-label={link.name}
-                className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center outline-none touch-manipulation transition-all duration-200 ease-out ${
+                className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center outline-none touch-manipulation transition-all duration-200 ease-out ${
                   active
                     ? "bg-foreground text-background shadow-xs"
                     : "text-muted-foreground hover:text-foreground hover:bg-slate-100/80 dark:hover:bg-white/5"
                 }`}
               >
-                <Icon size={19} strokeWidth={active ? 2.4 : 2} />
+                <Icon size={18} strokeWidth={active ? 2.4 : 2} />
               </Link>
             );
           })}
+
+          <span
+            className="w-px h-5 bg-border/80 dark:bg-white/15 mx-0.5 shrink-0"
+            aria-hidden
+          />
+
+          <div className="shrink-0">
+            <ThemeToggle direction="up" />
+          </div>
         </nav>
       </div>
     </>

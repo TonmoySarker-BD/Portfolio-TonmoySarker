@@ -154,22 +154,22 @@ export function HeroClient({
             )}
 
             {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-2.5 sm:gap-4 pt-1">
               <a
                 href="/resume"
                 download="TonmoySarkerResume.pdf"
-                className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/30 hover:shadow-xl hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-semibold rounded-xl sm:rounded-2xl whitespace-nowrap bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/30 hover:shadow-xl hover:-translate-y-0.5"
               >
-                <Download size={15} />
+                <Download size={14} className="shrink-0" />
                 Download Resume
               </a>
               <Link
                 href="/#contact"
-                className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold rounded-2xl border border-slate-200/90 dark:border-white/15 bg-white/90 dark:bg-[#0b0e18] hover:border-violet-500/50 dark:hover:border-violet-400/50 text-foreground hover:text-primary transition-all shadow-xs hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-semibold rounded-xl sm:rounded-2xl whitespace-nowrap border border-slate-200/90 dark:border-white/15 bg-white/90 dark:bg-[#0b0e18] hover:border-violet-500/50 dark:hover:border-violet-400/50 text-foreground hover:text-primary transition-all shadow-xs hover:-translate-y-0.5"
               >
-                <Mail size={15} />
+                <Mail size={14} className="shrink-0" />
                 Contact Me
-                <ArrowRight size={14} />
+                <ArrowRight size={13} className="shrink-0" />
               </Link>
             </div>
 
