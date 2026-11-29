@@ -24,25 +24,8 @@ export default async function HomePage() {
     getContactSocialConfig(),
   ]);
 
-  // Fallback projects if DB has not been seeded yet
-  const fallbackProjects = [
-    {
-      id: "project-1",
-      title: "Portfolio & CMS Dashboard",
-      slug: "portfolio-website",
-      description:
-        "Modern developer portfolio and dynamic CMS dashboard built with Next.js 16, NeonDB PostgreSQL, Drizzle ORM, and Cloudflare R2.",
-      thumbnailUrl: null,
-      liveUrl: "https://tonmoysarker.com",
-      githubUrl: "https://github.com/TonmoySarker-BD/Portfolio-TonmoySarker.com",
-      techStack: ["Next.js", "TypeScript", "PostgreSQL", "Tailwind CSS", "Drizzle ORM"],
-    },
-  ];
-
   const featuredProjects =
-    projectsResult.success && projectsResult.data && projectsResult.data.length > 0
-      ? projectsResult.data
-      : fallbackProjects;
+    projectsResult.success && projectsResult.data ? projectsResult.data : [];
 
   const featuredPhotos = photosResult.success ? photosResult.data || [] : [];
   const contactConfig =
@@ -58,36 +41,38 @@ export default async function HomePage() {
       <SkillsSection />
 
       {/* Featured Projects Section */}
-      <section id="projects" className="py-24">
-        <div className="container mx-auto px-4 md:px-6">
-          <SectionHeading
-            eyebrow="Portfolio"
-            title="Featured Projects"
-            subtitle="Selected software engineering projects and applications"
-            action={
-              <Link
-                href="/projects"
-                className="group inline-flex items-center gap-2 text-primary font-medium hover:underline underline-offset-4 text-sm"
-              >
-                View All Projects
-                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-              </Link>
-            }
-          />
+      {featuredProjects.length > 0 && (
+        <section id="projects" className="py-24">
+          <div className="container mx-auto px-4 md:px-6">
+            <SectionHeading
+              eyebrow="Portfolio"
+              title="Featured Projects"
+              subtitle="Selected software engineering projects and applications"
+              action={
+                <Link
+                  href="/projects"
+                  className="group inline-flex items-center gap-2 text-primary font-medium hover:underline underline-offset-4 text-sm"
+                >
+                  View All Projects
+                  <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                </Link>
+              }
+            />
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredProjects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={{
-                  ...project,
-                  techStack: ((project.techStack || []) as string[]),
-                }}
-              />
-            ))}
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {featuredProjects.map((project) => (
+                <ProjectCard
+                  key={project.id}
+                  project={{
+                    ...project,
+                    techStack: ((project.techStack || []) as string[]),
+                  }}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Separate Work Experience Section */}
       <ExperienceSection />

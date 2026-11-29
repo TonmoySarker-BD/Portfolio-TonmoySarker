@@ -45,7 +45,7 @@ export default async function DashboardPage() {
           <p className="text-muted-foreground mt-1">Here&apos;s an overview of your portfolio.</p>
         </div>
         <div className="flex gap-2">
-          <Link href="/dashboard/projects/new" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors shadow-sm">
+          <Link href="/dashboard/projects?new=1" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors shadow-sm">
             <Plus className="w-4 h-4" />
             Add Project
           </Link>
@@ -131,7 +131,7 @@ export default async function DashboardPage() {
         <div className="space-y-4">
           <h2 className="text-xl font-semibold text-foreground">Quick Actions</h2>
           <div className="bg-card rounded-xl border shadow-sm p-4 flex flex-col gap-3">
-            <Link href="/dashboard/projects/new" className="flex items-center gap-3 p-3 rounded-lg hover:bg-accent transition-colors border border-transparent hover:border-border">
+            <Link href="/dashboard/projects?new=1" className="flex items-center gap-3 p-3 rounded-lg hover:bg-accent transition-colors border border-transparent hover:border-border">
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                 <Plus className="w-5 h-5" />
               </div>
