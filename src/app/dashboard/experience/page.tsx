@@ -12,6 +12,10 @@ import {
   ChevronRight,
   GripVertical,
   Check,
+  Briefcase,
+  Calendar,
+  FileText,
+  Layers,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -23,8 +27,12 @@ import {
 import { getSkills, getSkillCategories } from "@/actions/skills";
 import { MediaPickerDrawer } from "@/components/dashboard/media-picker-drawer";
 import { RichTextEditor } from "@/components/dashboard/rich-text-editor";
-import { ExperienceList } from "@/components/public/experience-list";
+import {
+  ExperienceList,
+  ExperienceListSkeleton,
+} from "@/components/public/experience-list";
 import { TechIcon } from "@/components/public/tech-icons";
+import { Drawer } from "@/components/ui/drawer";
 import type { Experience, Skill, SkillCategory, WorkType } from "@/types";
 
 const MONTHS = [
@@ -54,6 +62,9 @@ const EMPLOYMENT_PRESETS = [
   "Freelance",
   "Internship",
 ];
+
+const INPUT_CLASS =
+  "flex h-11 w-full rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all";
 
 function parseMonthYear(raw?: string | null): { month: string; year: string } {
   if (!raw) return { month: "Jan", year: String(CURRENT_YEAR) };
@@ -154,6 +165,7 @@ export default function ExperiencePage() {
     setRole("");
     setDescription("");
     setTechStack([]);
+    setCustomSkillInput("");
     setIsFormOpen(true);
   };
 
@@ -186,8 +198,13 @@ export default function ExperiencePage() {
     setRole(exp.role || "");
     setDescription(exp.description || "");
     setTechStack(Array.isArray(exp.techStack) ? [...exp.techStack] : []);
+    setCustomSkillInput("");
     setIsFormOpen(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const closeForm = () => {
+    setIsFormOpen(false);
+    setEditingId(null);
   };
 
   /* ─────────────────────────────────────────────────────────
@@ -243,7 +260,9 @@ export default function ExperiencePage() {
       endDate: formattedEnd,
       isCurrent,
       logoUrl: logoUrl.trim() || "",
-      sortOrder: Math.max(1, Number(serialNo) || 1),
+      sortOrder: editingId
+        ? Math.max(1, Number(serialNo) || 1)
+        : experiences.length + 1,
       employmentType: employmentType.trim() || "Full-Time Employment",
       companyUrl: companyUrl.trim() || "",
       location: location.trim() || "",
@@ -251,23 +270,27 @@ export default function ExperiencePage() {
       techStack,
     };
 
-    const res = editingId
-      ? await updateExperience(editingId, payload)
-      : await createExperience(payload);
+    try {
+      const res = editingId
+        ? await updateExperience(editingId, payload)
+        : await createExperience(payload);
 
-    if (res.success) {
-      toast.success(
-        editingId
-          ? "Experience updated successfully"
-          : "Experience added successfully"
-      );
-      setIsFormOpen(false);
-      setEditingId(null);
-      await loadAll();
-    } else {
-      toast.error(res.error || "Failed to save experience");
+      if (res.success) {
+        toast.success(
+          editingId
+            ? "Experience updated successfully"
+            : "Experience added successfully"
+        );
+        closeForm();
+        await loadAll();
+      } else {
+        toast.error(res.error || "Failed to save experience");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save experience");
+    } finally {
+      setIsSubmitting(false);
     }
-    setIsSubmitting(false);
   };
 
   const handleDelete = async (id: string) => {
@@ -286,6 +309,38 @@ export default function ExperiencePage() {
     }
   };
 
+  const drawerFooter = (
+    <div className="flex items-center justify-between gap-4">
+      <p className="text-xs text-muted-foreground">* Required fields</p>
+      <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={closeForm}
+          className="px-5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-border text-slate-600 dark:text-muted-foreground hover:bg-slate-50 dark:hover:bg-muted transition-colors font-medium"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          form="experience-form"
+          disabled={isSubmitting}
+          className="px-5 py-2.5 text-sm rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-semibold disabled:opacity-50 inline-flex items-center gap-2 shadow-sm"
+        >
+          {isSubmitting ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Save className="w-4 h-4" />
+          )}
+          {isSubmitting
+            ? "Saving..."
+            : editingId
+              ? "Update Experience"
+              : "Save Experience"}
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="p-4 space-y-8 mx-auto">
       {/* ── HEADER ── */}
@@ -300,253 +355,236 @@ export default function ExperiencePage() {
         </div>
 
         <button
-          onClick={() => (isFormOpen ? setIsFormOpen(false) : openAddForm())}
+          onClick={openAddForm}
           className="inline-flex items-center justify-center rounded-xl text-sm font-bold transition-all bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-5 shadow-lg shadow-primary/20 hover:-translate-y-0.5 w-fit"
         >
-          {isFormOpen ? (
-            <>
-              <X className="w-4 h-4 mr-2" />
-              Close Form
-            </>
-          ) : (
-            <>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Experience
-            </>
-          )}
+          <Plus className="w-4 h-4 mr-2" />
+          Add Experience
         </button>
       </div>
 
-      {/* ── ADD / EDIT EXPERIENCE FORM ── */}
-      {isFormOpen && (
+      {/* ── EXPERIENCE LIST (SAME DESIGN AS PUBLIC FRONTEND SECTION) ── */}
+      {loading ? (
+        <div className="rounded-3xl border border-slate-200/90 dark:border-white/12 bg-white/85 dark:bg-[#06070b] p-6 sm:p-10 shadow-lg">
+          <ExperienceListSkeleton count={2} />
+        </div>
+      ) : experiences.length === 0 ? (
+        <div className="p-12 text-center border border-dashed rounded-3xl text-muted-foreground bg-muted/20">
+          No experience entries found. Click &quot;Add Experience&quot; to create one.
+        </div>
+      ) : (
+        <div className="rounded-3xl border border-slate-200/90 dark:border-white/12 bg-white/85 dark:bg-[#06070b] p-6 sm:p-10 shadow-lg">
+          <ExperienceList
+            experiences={experiences}
+            allSkills={allSkills}
+            onEdit={openEditForm}
+            onDelete={handleDelete}
+          />
+        </div>
+      )}
+
+      {/* ── RIGHT-SIDE ADD / EDIT EXPERIENCE DRAWER ── */}
+      <Drawer
+        isOpen={isFormOpen}
+        onClose={() => {
+          if (!isMediaPickerOpen) closeForm();
+        }}
+        title={editingId ? "Edit Work Experience" : "Add Work Experience"}
+        description={
+          editingId
+            ? "Update role details, period, responsibilities, and ordered tech stack."
+            : "Add a new role with responsibilities and ordered tech stack."
+        }
+        width="md:w-[740px]"
+        footer={drawerFooter}
+      >
         <form
+          id="experience-form"
           onSubmit={handleSubmit}
-          className="p-6 sm:p-8 border border-border/60 rounded-3xl bg-card shadow-sm space-y-7 animate-in fade-in zoom-in-95 duration-200"
+          className="px-8 py-6 space-y-6"
         >
-          <div className="flex items-center justify-between border-b pb-4">
-            <div>
-              <h2 className="text-xl font-bold text-foreground">
-                {editingId ? "Edit Work Experience" : "Add Work Experience"}
-              </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Fill in company details, period, HTML responsibilities, and ordered skill stack.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsFormOpen(false)}
-              className="p-2 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* 1. Serial No, Professional Title, Company Name, Employment Type */}
-          <div className="grid gap-5 sm:grid-cols-12">
-            <div className="sm:col-span-2 space-y-2">
-              <label className="text-sm font-semibold text-foreground">
-                Serial No
-              </label>
-              <input
-                type="number"
-                min={1}
-                required
-                value={serialNo}
-                onChange={(e) => setSerialNo(Number(e.target.value) || 1)}
-                className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm font-mono font-bold"
-              />
+          {/* Section 1: Role & Company */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-border bg-slate-50/50 dark:bg-muted/20 p-5 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Briefcase className="w-3.5 h-3.5 text-primary" />
+              <span>Role &amp; Company</span>
             </div>
 
-            <div className="sm:col-span-5 space-y-2">
-              <label className="text-sm font-semibold text-foreground">
-                Professional Title
-              </label>
-              <input
-                type="text"
-                required
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                placeholder="e.g. Software Programmer"
-                className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div className="sm:col-span-5 space-y-2">
-              <label className="text-sm font-semibold text-foreground">
-                Company Name
-              </label>
-              <input
-                type="text"
-                required
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                placeholder="e.g. Cansoft Technology"
-                className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          {/* 2. Employment Type, Work Type, Company Location, Company URL */}
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Company Logo */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-foreground">
-                Employment Type
+              <label className="text-sm font-medium text-foreground">
+                Company Logo (Optional)
               </label>
-              <input
-                list="employment-type-presets"
-                value={employmentType}
-                onChange={(e) => setEmploymentType(e.target.value)}
-                placeholder="e.g. Full-Time Employment"
-                className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-              />
-              <datalist id="employment-type-presets">
-                {EMPLOYMENT_PRESETS.map((preset) => (
-                  <option key={preset} value={preset} />
-                ))}
-              </datalist>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-foreground">
-                Work Type
-              </label>
-              <select
-                value={workType}
-                onChange={(e) => setWorkType(e.target.value as WorkType)}
-                className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-              >
-                {WORK_TYPES.map((wt) => (
-                  <option key={wt} value={wt}>
-                    {wt}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-foreground">
-                Company Location
-              </label>
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Bogura, Bangladesh"
-                className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-foreground">
-                Company URL (Optional)
-              </label>
-              <input
-                type="url"
-                value={companyUrl}
-                onChange={(e) => setCompanyUrl(e.target.value)}
-                placeholder="https://company.com"
-                className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          {/* 3. Company Logo */}
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-foreground">
-              Company Logo (Optional)
-            </label>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <div className="relative w-14 h-14 rounded-2xl border border-border bg-muted flex items-center justify-center shrink-0 overflow-hidden">
-                {logoUrl ? (
-                  <Image
-                    src={logoUrl}
-                    alt="Company Logo"
-                    fill
-                    className="object-contain p-1.5"
-                    unoptimized
-                  />
-                ) : (
-                  <ImageIcon className="w-6 h-6 text-muted-foreground/40" />
-                )}
-              </div>
-              <div className="flex gap-2 w-full max-w-lg">
-                <input
-                  value={logoUrl}
-                  onChange={(e) => setLogoUrl(e.target.value)}
-                  placeholder="https://..."
-                  className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => setIsMediaPickerOpen(true)}
-                  className="inline-flex items-center justify-center rounded-xl text-sm font-bold bg-secondary text-secondary-foreground hover:bg-secondary/80 h-11 px-4 shrink-0"
-                >
-                  <ImageIcon className="w-4 h-4 mr-2" />
-                  Browse
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* 4. Start Date (Month Year) & End Date (Month Year or Present) */}
-          <div className="grid gap-6 sm:grid-cols-2 p-4 rounded-2xl border border-border/60 bg-background/50">
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-foreground">
-                Start Date (Month &amp; Year)
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <select
-                  value={startMonth}
-                  onChange={(e) => setStartMonth(e.target.value)}
-                  className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-                >
-                  {MONTHS.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={startYear}
-                  onChange={(e) => setStartYear(e.target.value)}
-                  className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-                >
-                  {YEARS.map((y) => (
-                    <option key={y} value={y}>
-                      {y}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-semibold text-foreground">
-                  End Date (Month &amp; Year or Present)
-                </label>
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-primary cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isCurrent}
-                    onChange={(e) => setIsCurrent(e.target.checked)}
-                    className="h-4 w-4 rounded border-input text-primary"
-                  />
-                  Currently Working Here (Present)
-                </label>
-              </div>
-
-              {isCurrent ? (
-                <div className="h-11 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 px-4 flex items-center gap-2 text-sm font-semibold">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Present (Active Role)
+              <div className="flex items-center gap-3.5">
+                <div className="relative w-16 h-16 rounded-2xl border border-slate-200 dark:border-border bg-white dark:bg-background overflow-hidden flex items-center justify-center shrink-0">
+                  {logoUrl ? (
+                    <Image
+                      src={logoUrl}
+                      alt="Company Logo"
+                      fill
+                      className="object-contain p-1.5"
+                      unoptimized
+                    />
+                  ) : (
+                    <ImageIcon className="w-6 h-6 text-muted-foreground/40" />
+                  )}
                 </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-3">
+
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setIsMediaPickerOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background hover:bg-slate-50 dark:hover:bg-muted transition-colors"
+                    >
+                      <ImageIcon className="w-3.5 h-3.5 text-primary" />
+                      Browse Media
+                    </button>
+                    {logoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setLogoUrl("")}
+                        className="px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 rounded-xl transition-colors"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="url"
+                    value={logoUrl}
+                    onChange={(e) => setLogoUrl(e.target.value)}
+                    placeholder="Or paste logo URL (https://...)"
+                    className="flex h-9 w-full rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background px-3 py-1 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Professional Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  placeholder="e.g. Software Programmer"
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Company Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  placeholder="e.g. Cansoft Technology"
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Employment Type
+                </label>
+                <input
+                  list="employment-type-presets"
+                  value={employmentType}
+                  onChange={(e) => setEmploymentType(e.target.value)}
+                  placeholder="e.g. Full-Time"
+                  className={INPUT_CLASS}
+                />
+                <datalist id="employment-type-presets">
+                  {EMPLOYMENT_PRESETS.map((preset) => (
+                    <option key={preset} value={preset} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Work Type
+                </label>
+                <select
+                  value={workType}
+                  onChange={(e) => setWorkType(e.target.value as WorkType)}
+                  className={INPUT_CLASS}
+                >
+                  {WORK_TYPES.map((wt) => (
+                    <option key={wt} value={wt}>
+                      {wt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Company Location
+                </label>
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="e.g. Bogura, Bangladesh"
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Company URL (Optional)
+                </label>
+                <input
+                  type="url"
+                  value={companyUrl}
+                  onChange={(e) => setCompanyUrl(e.target.value)}
+                  placeholder="https://company.com"
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 2: Employment Period */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-border bg-slate-50/50 dark:bg-muted/20 p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Calendar className="w-3.5 h-3.5 text-primary" />
+                <span>Employment Period</span>
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-primary cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={isCurrent}
+                  onChange={(e) => setIsCurrent(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/30"
+                />
+                Currently Working Here (Present)
+              </label>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  Start Date (Month &amp; Year)
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
                   <select
-                    value={endMonth}
-                    onChange={(e) => setEndMonth(e.target.value)}
-                    className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                    value={startMonth}
+                    onChange={(e) => setStartMonth(e.target.value)}
+                    className={INPUT_CLASS}
                   >
                     {MONTHS.map((m) => (
                       <option key={m} value={m}>
@@ -555,9 +593,9 @@ export default function ExperiencePage() {
                     ))}
                   </select>
                   <select
-                    value={endYear}
-                    onChange={(e) => setEndYear(e.target.value)}
-                    className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                    value={startYear}
+                    onChange={(e) => setStartYear(e.target.value)}
+                    className={INPUT_CLASS}
                   >
                     {YEARS.map((y) => (
                       <option key={y} value={y}>
@@ -566,15 +604,53 @@ export default function ExperiencePage() {
                     ))}
                   </select>
                 </div>
-              )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  End Date
+                </label>
+                {isCurrent ? (
+                  <div className="h-11 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-3.5 flex items-center gap-2 text-sm font-medium">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    Present (Active Role)
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <select
+                      value={endMonth}
+                      onChange={(e) => setEndMonth(e.target.value)}
+                      className={INPUT_CLASS}
+                    >
+                      {MONTHS.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={endYear}
+                      onChange={(e) => setEndYear(e.target.value)}
+                      className={INPUT_CLASS}
+                    >
+                      {YEARS.map((y) => (
+                        <option key={y} value={y}>
+                          {y}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* 5. Description & Responsibilities (Visual Rich Text Editor) */}
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-foreground">
-              Description &amp; Responsibilities
-            </label>
+          {/* Section 3: Description & Responsibilities */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-border bg-slate-50/50 dark:bg-muted/20 p-5 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <FileText className="w-3.5 h-3.5 text-primary" />
+              <span>Description &amp; Responsibilities</span>
+            </div>
             <RichTextEditor
               value={description}
               onChange={setDescription}
@@ -582,13 +658,14 @@ export default function ExperiencePage() {
             />
           </div>
 
-          {/* 6. Tech Stack Selector (from Skills) + Ordering */}
-          <div className="space-y-5 p-5 rounded-2xl border border-border/60 bg-background/50">
-            <div>
-              <h3 className="text-base font-bold text-foreground">
-                Tech Stack (Select from Skills &amp; Reorder)
-              </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+          {/* Section 4: Tech Stack & Skills */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-border bg-slate-50/50 dark:bg-muted/20 p-5 space-y-5">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Layers className="w-3.5 h-3.5 text-primary" />
+                <span>Tech Stack &amp; Skills</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
                 Click skills below to toggle them in this experience, then drag or use #1, #2 / arrows to set their exact display order.
               </p>
             </div>
@@ -600,11 +677,11 @@ export default function ExperiencePage() {
               </label>
 
               {techStack.length === 0 ? (
-                <div className="p-4 rounded-xl border border-dashed text-xs text-muted-foreground text-center">
-                  No skills selected yet. Click skills from the categories below to add them.
+                <div className="p-4 rounded-xl border border-dashed border-slate-200 dark:border-border text-xs text-muted-foreground text-center bg-white/60 dark:bg-background/40">
+                  No skills selected yet. Click skills from the library below to add them.
                 </div>
               ) : (
-                <div className="flex flex-wrap gap-2.5">
+                <div className="flex flex-wrap gap-2">
                   {techStack.map((tech, idx) => {
                     const isDragOver =
                       dragOverStackIdx === idx && draggedStackIdx !== idx;
@@ -634,10 +711,10 @@ export default function ExperiencePage() {
                           setDraggedStackIdx(null);
                           setDragOverStackIdx(null);
                         }}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card border shadow-2xs cursor-grab active:cursor-grabbing transition-all ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-background border shadow-2xs cursor-grab active:cursor-grabbing transition-all ${
                           isDragOver
                             ? "border-primary ring-2 ring-primary/30 bg-primary/5"
-                            : "border-border"
+                            : "border-slate-200 dark:border-border"
                         }`}
                       >
                         <GripVertical className="w-3 h-3 text-muted-foreground/50" />
@@ -696,7 +773,7 @@ export default function ExperiencePage() {
             </div>
 
             {/* Available Skills Picker grouped by Category */}
-            <div className="space-y-3 pt-2 border-t border-border/50">
+            <div className="space-y-3 pt-3 border-t border-border/50">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Pick from Your Skills Library
@@ -712,12 +789,12 @@ export default function ExperiencePage() {
                       }
                     }}
                     placeholder="Or add custom skill..."
-                    className="h-8 rounded-lg border border-input bg-background px-2.5 text-xs"
+                    className="h-9 rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background px-3 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                   <button
                     type="button"
                     onClick={addCustomSkillToStack}
-                    className="px-3 h-8 rounded-lg bg-secondary text-secondary-foreground text-xs font-bold shrink-0"
+                    className="px-3 h-9 rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background hover:bg-slate-50 dark:hover:bg-muted text-xs font-semibold shrink-0 transition-colors"
                   >
                     + Add
                   </button>
@@ -751,7 +828,7 @@ export default function ExperiencePage() {
                                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium border transition-all ${
                                   selected
                                     ? "bg-primary/15 border-primary text-primary font-semibold shadow-2xs"
-                                    : "bg-card border-border/60 text-muted-foreground hover:text-foreground hover:border-border"
+                                    : "bg-white dark:bg-background border-slate-200 dark:border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
                                 }`}
                               >
                                 <TechIcon name={s.name} className="w-3.5 h-3.5" />
@@ -769,54 +846,28 @@ export default function ExperiencePage() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setIsFormOpen(false)}
-              className="px-5 h-11 text-sm font-semibold rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/80"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-6 h-11 text-sm font-bold bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 disabled:opacity-50 inline-flex items-center gap-2 shadow-lg shadow-primary/20"
-            >
-              {isSubmitting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Save className="w-4 h-4" />
-              )}
-              {isSubmitting
-                ? "Saving..."
-                : editingId
-                  ? "Update Experience"
-                  : "Save Experience"}
-            </button>
-          </div>
+          {/* Edit-only Display Serial No */}
+          {editingId && (
+            <div className="rounded-2xl border border-slate-200/80 dark:border-border bg-slate-50/50 dark:bg-muted/20 p-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-foreground">Serial No</p>
+                <p className="text-xs text-muted-foreground">
+                  Higher serial number appears first on the timeline.
+                </p>
+              </div>
+              <input
+                type="number"
+                min={1}
+                value={serialNo}
+                onChange={(e) =>
+                  setSerialNo(Math.max(1, Number(e.target.value) || 1))
+                }
+                className="flex h-10 w-24 rounded-xl border border-slate-200 dark:border-border bg-white dark:bg-background px-3 py-2 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              />
+            </div>
+          )}
         </form>
-      )}
-
-      {/* ── EXPERIENCE LIST (SAME DESIGN AS PUBLIC FRONTEND SECTION) ── */}
-      {loading ? (
-        <div className="p-12 text-center text-muted-foreground border rounded-3xl">
-          <Loader2 className="w-7 h-7 animate-spin mx-auto mb-3 text-primary" />
-          Loading experiences...
-        </div>
-      ) : experiences.length === 0 ? (
-        <div className="p-12 text-center border border-dashed rounded-3xl text-muted-foreground bg-muted/20">
-          No experience entries found. Click &quot;Add Experience&quot; to create one.
-        </div>
-      ) : (
-        <div className="rounded-3xl border border-slate-200/90 dark:border-white/12 bg-white/85 dark:bg-[#06070b] p-6 sm:p-10 shadow-lg">
-          <ExperienceList
-            experiences={experiences}
-            allSkills={allSkills}
-            onEdit={openEditForm}
-            onDelete={handleDelete}
-          />
-        </div>
-      )}
+      </Drawer>
 
       {/* Media Picker for Company Logo */}
       <MediaPickerDrawer
@@ -826,6 +877,8 @@ export default function ExperiencePage() {
           setLogoUrl(url);
           setIsMediaPickerOpen(false);
         }}
+        accept="image"
+        uploadFolder="photos"
         confirmLabel="Use Company Logo"
       />
     </div>

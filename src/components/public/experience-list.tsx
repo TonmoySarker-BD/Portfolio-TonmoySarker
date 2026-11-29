@@ -99,12 +99,12 @@ export function ExperienceList({
         return (
           <div
             key={exp.id}
-            className={`group relative grid grid-cols-1 md:grid-cols-[220px_1fr] gap-0 ${
+            className={`group relative grid grid-cols-1 md:grid-cols-[250px_1fr] gap-0 ${
               !isLast ? "border-b-2 border-slate-300 dark:border-white/25" : ""
             }`}
           >
             {/* ── LEFT COLUMN: Serial No + Company Meta ── */}
-            <div className="md:border-r-2 border-slate-300 dark:border-white/25 py-10 md:pr-8 flex flex-col gap-5">
+            <div className="md:border-r-2 border-slate-300 dark:border-white/25 py-10 md:pr-6 flex flex-col gap-5">
               {/* Big ordinal serial number */}
               <span
                 className={`font-mono text-6xl font-black leading-none select-none ${palette.accentColor} opacity-15 group-hover:opacity-30 transition-opacity duration-300`}
@@ -113,43 +113,43 @@ export function ExperienceList({
               </span>
 
               {/* Company Logo + Name + Employment Type */}
-              <div className="flex items-center gap-3 md:flex-col md:items-start">
+              <div className="flex items-center gap-3.5">
                 {exp.logoUrl ? (
-                  <div className="relative w-11 h-11 rounded-xl overflow-hidden border border-border shrink-0 bg-background shadow-2xs">
+                  <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-border/80 shrink-0 bg-background shadow-2xs">
                     <Image
                       src={exp.logoUrl}
                       alt={exp.company}
                       fill
-                      className="object-contain p-1"
+                      className="object-cover"
                       unoptimized
                     />
                   </div>
                 ) : (
                   <div
-                    className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 font-bold font-mono text-sm ${palette.bgColor} ${palette.accentColor}`}
+                    className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 font-bold font-mono text-sm ${palette.bgColor} ${palette.accentColor}`}
                   >
                     {initials}
                   </div>
                 )}
 
-                <div className="min-w-0">
+                <div className="flex-1 min-w-0">
                   {exp.companyUrl ? (
                     <a
                       href={exp.companyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-1 text-sm font-bold hover:underline ${palette.accentColor}`}
+                      className={`inline-flex items-center gap-1 max-w-full text-sm font-bold leading-snug hover:underline ${palette.accentColor}`}
                     >
                       <span className="truncate">{exp.company}</span>
                       <Globe className="w-3 h-3 shrink-0 opacity-75" />
                     </a>
                   ) : (
-                    <p className={`text-sm font-bold ${palette.accentColor}`}>
+                    <p className={`text-sm font-bold leading-snug truncate ${palette.accentColor}`}>
                       {exp.company}
                     </p>
                   )}
                   {(exp.employmentType || exp.workType) && (
-                    <p className="text-xs text-muted-foreground mt-0.5">
+                    <p className="text-xs text-muted-foreground mt-0.5 leading-snug">
                       {exp.employmentType
                         ? exp.employmentType.replace(/\s+Employment$/i, "")
                         : "Full-Time"}
@@ -299,6 +299,77 @@ export function ExperienceList({
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ExperienceListSkeleton({ count = 2 }: { count?: number }) {
+  return (
+    <div className="space-y-0 mx-auto">
+      {Array.from({ length: count }).map((_, idx) => {
+        const isLast = idx === count - 1;
+        return (
+          <div
+            key={idx}
+            className={`grid grid-cols-1 md:grid-cols-[250px_1fr] gap-0 animate-pulse ${
+              !isLast ? "border-b-2 border-slate-300 dark:border-white/25" : ""
+            }`}
+          >
+            {/* Left column shimmer */}
+            <div className="md:border-r-2 border-slate-300 dark:border-white/25 py-10 md:pr-6 flex flex-col gap-5">
+              <div className="h-14 w-20 rounded-xl bg-slate-200/80 dark:bg-white/10" />
+
+              <div className="flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-xl bg-slate-200/80 dark:bg-white/10 shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 w-32 rounded bg-slate-200/80 dark:bg-white/10" />
+                  <div className="h-3 w-24 rounded bg-slate-200/60 dark:bg-white/10" />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="h-3 w-14 rounded bg-slate-200/60 dark:bg-white/10" />
+                <div className="h-4 w-36 rounded bg-slate-200/75 dark:bg-white/10" />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="h-3 w-16 rounded bg-slate-200/60 dark:bg-white/10" />
+                <div className="h-4 w-28 rounded bg-slate-200/75 dark:bg-white/10" />
+              </div>
+            </div>
+
+            {/* Right column shimmer */}
+            <div className="py-10 md:pl-10 flex flex-col gap-7">
+              <div className="flex items-start justify-between gap-4">
+                <div className="h-8 w-64 rounded-lg bg-slate-200/80 dark:bg-white/10" />
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="h-8 w-16 rounded-xl bg-slate-200/75 dark:bg-white/10" />
+                  <div className="h-8 w-20 rounded-xl bg-slate-200/75 dark:bg-white/10" />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className="h-4 w-full rounded bg-slate-200/70 dark:bg-white/10" />
+                <div className="h-4 w-11/12 rounded bg-slate-200/70 dark:bg-white/10" />
+                <div className="h-4 w-5/6 rounded bg-slate-200/65 dark:bg-white/10" />
+                <div className="h-4 w-3/4 rounded bg-slate-200/60 dark:bg-white/10" />
+              </div>
+
+              <div className="space-y-3 pt-2 border-t-2 border-slate-300 dark:border-white/20">
+                <div className="h-3 w-14 rounded bg-slate-200/60 dark:bg-white/10" />
+                <div className="flex flex-wrap gap-2">
+                  <div className="h-7 w-20 rounded-xl bg-slate-200/70 dark:bg-white/10" />
+                  <div className="h-7 w-24 rounded-xl bg-slate-200/70 dark:bg-white/10" />
+                  <div className="h-7 w-28 rounded-xl bg-slate-200/70 dark:bg-white/10" />
+                  <div className="h-7 w-20 rounded-xl bg-slate-200/70 dark:bg-white/10" />
+                  <div className="h-7 w-24 rounded-xl bg-slate-200/70 dark:bg-white/10" />
+                  <div className="h-7 w-16 rounded-xl bg-slate-200/70 dark:bg-white/10" />
+                </div>
+              </div>
             </div>
           </div>
         );
