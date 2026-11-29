@@ -221,7 +221,7 @@ export default function ContactSocialDashboardPage() {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, email: e.target.value }))
                 }
-                placeholder="tonmoysarkerbd@gmail.com"
+                placeholder="you@example.com"
                 className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </div>

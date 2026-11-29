@@ -12,11 +12,17 @@ const db = drizzle(sql, { schema });
 async function seed() {
   console.log('🌱 Seeding database...');
 
-  // 1. Create admin user
-  const passwordHash = await bcrypt.hash('admin123', 12); // Change this!
+  // 1. Create admin user (override via SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD env vars)
+  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@example.com';
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'change-me-immediately';
+  if (!process.env.SEED_ADMIN_PASSWORD) {
+    console.warn('⚠️  SEED_ADMIN_PASSWORD is not set; using temporary fallback password. Change it after first login.');
+  }
+
+  const passwordHash = await bcrypt.hash(adminPassword, 12);
   await db.insert(schema.users).values({
     name: 'Tonmoy Sarker',
-    email: 'admin@tonmoysarker.com', // Change to your real email
+    email: adminEmail,
     passwordHash,
     role: 'admin',
     emailVerified: new Date(),
@@ -29,7 +35,7 @@ async function seed() {
     title: 'Software Programmer at Cansoft Technology',
     bio: 'Passionate Full Stack Developer with expertise in building modern web applications. I specialize in React, Next.js, Node.js, and PostgreSQL, crafting scalable and performant solutions. Currently working at Cansoft Technology, I bring ideas to life through clean code and thoughtful design.',
     location: 'Bogura, Rajshahi, Bangladesh',
-    email: 'contact@tonmoysarker.com',
+    email: process.env.ADMIN_EMAIL || 'contact@example.com',
     githubUrl: 'https://github.com/TonmoySarker-BD',
     linkedinUrl: 'https://linkedin.com/in/tonmoysarkerbd',
     twitterUrl: 'https://twitter.com/tonmoysarkerbd',

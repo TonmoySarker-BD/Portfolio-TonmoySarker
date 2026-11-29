@@ -53,11 +53,11 @@ We use Cloudflare R2 for storing images and resumes.
    ```
 7. Set up a custom domain for public access:
    - In your bucket settings, go to **Settings > Public Access > Custom Domains**.
-   - Add `files.tonmoysarker.com`.
+   - Add `files.example.com` (your bucket custom domain).
    - Cloudflare will automatically handle DNS and SSL.
 8. Make sure the bucket allows public access via this domain. Update your env:
    ```env
-   NEXT_PUBLIC_R2_PUBLIC_URL="https://files.tonmoysarker.com"
+   R2_PUBLIC_URL="https://files.example.com"
    ```
 
 ## 4. Resend Setup
@@ -70,7 +70,7 @@ Resend is used to send email notifications from the contact form.
    ```env
    RESEND_API_KEY="re_123456789"
    ```
-4. Optional: Add and verify your domain in Resend to send from a custom address (e.g., `contact@tonmoysarker.com`).
+4. Optional: Add and verify your domain in Resend to send from a custom address (e.g., `contact@example.com`).
 
 ## 5. Vercel Setup (for Deployment)
 
