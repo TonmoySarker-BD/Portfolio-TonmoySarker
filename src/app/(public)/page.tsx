@@ -36,8 +36,10 @@ export default async function HomePage() {
   return (
     <>
       <div id="top" />
+      {/* section Hero */}
       <Hero />
-      <About />
+
+      {/* All Skill section */}
       <SkillsSection />
 
       {/* Featured Projects Section */}
@@ -54,7 +56,10 @@ export default async function HomePage() {
                   className="group inline-flex items-center gap-2 text-primary font-medium hover:underline underline-offset-4 text-sm"
                 >
                   View All Projects
-                  <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight
+                    size={16}
+                    className="group-hover:translate-x-1 transition-transform"
+                  />
                 </Link>
               }
             />
@@ -65,7 +70,7 @@ export default async function HomePage() {
                   key={project.id}
                   project={{
                     ...project,
-                    techStack: ((project.techStack || []) as string[]),
+                    techStack: (project.techStack || []) as string[],
                   }}
                 />
               ))}
@@ -73,6 +78,9 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* About me Details section */}
+      <About />
 
       {/* Separate Work Experience Section */}
       <ExperienceSection />
@@ -94,7 +102,10 @@ export default async function HomePage() {
                   className="group inline-flex items-center gap-2 text-primary font-medium hover:underline underline-offset-4 text-sm"
                 >
                   View Full Gallery
-                  <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight
+                    size={16}
+                    className="group-hover:translate-x-1 transition-transform"
+                  />
                 </Link>
               }
             />
@@ -120,8 +131,9 @@ export default async function HomePage() {
                   Let&apos;s build something great together.
                 </h3>
                 <p className="text-muted-foreground leading-relaxed text-sm">
-                  I&apos;m currently available for freelance work, consulting, and full-time opportunities.
-                  Feel free to send a message and I&apos;ll get back to you promptly!
+                  I&apos;m currently available for freelance work, consulting,
+                  and full-time opportunities. Feel free to send a message and
+                  I&apos;ll get back to you promptly!
                 </p>
               </div>
 
@@ -149,7 +161,9 @@ export default async function HomePage() {
                       <MapPin size={18} />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-foreground">Location</h4>
+                      <h4 className="font-semibold text-foreground">
+                        Location
+                      </h4>
                       <p className="text-muted-foreground text-xs sm:text-sm">
                         {contactConfig.location}
                       </p>
