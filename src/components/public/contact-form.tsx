@@ -54,8 +54,8 @@ export function ContactForm() {
           <input
             id="name"
             {...register("name")}
-            className="w-full px-4 py-2.5 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all"
-            placeholder="John Doe"
+            className="w-full px-4 py-2 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all"
+            placeholder="Tonmoy Sarker"
           />
           {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
         </div>
@@ -66,8 +66,8 @@ export function ContactForm() {
             id="email"
             type="email"
             {...register("email")}
-            className="w-full px-4 py-2.5 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all"
-            placeholder="john@example.com"
+            className="w-full px-4 py-2 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all"
+            placeholder="tonmoycsebd@gmail.com"
           />
           {errors.email && <p className="text-destructive text-xs">{errors.email.message}</p>}
         </div>
@@ -78,7 +78,7 @@ export function ContactForm() {
         <input
           id="subject"
           {...register("subject")}
-          className="w-full px-4 py-2.5 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all"
+          className="w-full px-4 py-2 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all"
           placeholder="How can I help you?"
         />
         {errors.subject && <p className="text-destructive text-xs">{errors.subject.message}</p>}
@@ -88,9 +88,9 @@ export function ContactForm() {
         <label htmlFor="message" className="text-sm font-medium">Message</label>
         <textarea
           id="message"
-          rows={5}
+          rows={1}
           {...register("message")}
-          className="w-full px-4 py-2.5 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all resize-y"
+          className="w-full px-4 py-2 bg-slate-50/80 dark:bg-[#0a0d18] border border-slate-200/90 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary dark:focus:border-violet-400/50 focus:border-transparent transition-all resize-y"
           placeholder="Your message here..."
         />
         {errors.message && <p className="text-destructive text-xs">{errors.message.message}</p>}
