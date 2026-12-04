@@ -9,16 +9,15 @@ import {
   ImageIcon,
   Plus,
   Trash2,
-  MapPin,
   Edit,
   X,
 } from "lucide-react";
 import { getAboutConfig, updateAboutConfig } from "@/actions/profile";
 import { MediaPickerDrawer } from "@/components/dashboard/media-picker-drawer";
 import { LucideIconPicker } from "@/components/dashboard/lucide-icon-picker";
+import { AboutContent } from "@/components/public/about-content";
 import {
   DEFAULT_ABOUT_CONFIG,
-  DynamicLucideIcon,
   type AboutConfig,
   type AboutHighlightCard,
 } from "@/lib/portfolio-config";
@@ -111,13 +110,6 @@ export default function AboutDashboardPage() {
       </div>
     );
   }
-
-  const fullName =
-    [form.firstName, form.lastName].filter(Boolean).join(" ") ||
-    "Tonmoy Sarker";
-  const initials = (
-    (form.firstName?.[0] || "T") + (form.lastName?.[0] || "S")
-  ).toUpperCase();
 
   return (
     <div className="p-4 space-y-8 mx-auto">
@@ -281,8 +273,9 @@ export default function AboutDashboardPage() {
                       </button>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Square portrait image displayed on the left side of the
-                      About Me section. Recommended: 600×600px (1:1).
+                      Portrait image (3:4) shown on the left of the About
+                      section; it stretches to match the text height on
+                      desktop. Recommended: 900×1200px.
                     </p>
                   </div>
                 </div>
@@ -298,8 +291,8 @@ export default function AboutDashboardPage() {
                   Highlight Cards
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Select a Lucide icon, a Key label (e.g. Stack), and a Value
-                  (e.g. Full-Stack).
+                  Shown 2 per row. Pick an icon, a short label (e.g. Stack),
+                  and a value (e.g. Full-Stack JS). An even number looks best.
                 </p>
               </div>
               <button
@@ -385,85 +378,9 @@ export default function AboutDashboardPage() {
         </form>
       )}
 
-      {/* ── LIVE ABOUT ME DESIGN PREVIEW ── */}
-      <div className="space-y-3">
-       
-        <div className="rounded-3xl border border-slate-200/90 dark:border-white/12 bg-white/85 dark:bg-[#06070b] p-6 sm:p-10 shadow-lg">
-          <div className="grid md:grid-cols-12 gap-10 items-center">
-            {/* Avatar / Visual Card */}
-            <div className="md:col-span-5">
-              <div className="relative aspect-square max-w-xs mx-auto w-full rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/15 bg-white/90 dark:bg-[#0b0e18] shadow-sm">
-                {form.aboutImage ? (
-                  <Image
-                    src={form.aboutImage}
-                    alt={fullName}
-                    fill
-                    className="object-cover"
-                    unoptimized
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-linear-to-br from-primary/10 via-background to-secondary p-8 text-center">
-                    <div className="w-20 h-20 rounded-full bg-primary/20 text-primary flex items-center justify-center text-2xl font-bold font-mono mb-3">
-                      {initials}
-                    </div>
-                    <h4 className="font-semibold text-base text-foreground">
-                      {fullName}
-                    </h4>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {form.title}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="md:col-span-7 space-y-5">
-              <div className="space-y-1.5">
-                <h3 className="text-2xl font-bold tracking-tight text-foreground">
-                  Hello, I&apos;m {fullName}
-                </h3>
-                <p className="text-primary font-medium text-base">
-                  {form.title}
-                </p>
-              </div>
-
-              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed whitespace-pre-line">
-                {form.description}
-              </p>
-
-              {form.highlights.length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
-                  {form.highlights.map((card) => (
-                    <div
-                      key={card.id}
-                      className="p-3 bg-white/90 dark:bg-[#0b0e18] border border-slate-200/90 dark:border-white/15 rounded-2xl text-center shadow-xs"
-                    >
-                      <DynamicLucideIcon
-                        name={card.icon}
-                        size={20}
-                        className="mx-auto text-primary mb-1"
-                      />
-                      <div className="text-xs text-muted-foreground font-medium">
-                        {card.key}
-                      </div>
-                      <div className="text-sm font-semibold text-foreground">
-                        {card.value}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {form.location && (
-                <div className="flex items-center text-muted-foreground gap-2 pt-1 text-sm">
-                  <MapPin size={16} className="text-primary shrink-0" />
-                  <span>{form.location}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+      {/* ── LIVE PREVIEW (same component as the public site) ── */}
+      <div className="rounded-3xl border border-slate-200/90 dark:border-white/12 bg-white/85 dark:bg-[#06070b] p-6 sm:p-10 shadow-lg">
+        <AboutContent about={form} />
       </div>
 
       {/* Media Picker for About Image */}
